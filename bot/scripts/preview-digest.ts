@@ -15,5 +15,5 @@ if (!file) {
 const rows = JSON.parse(readFileSync(file, "utf8").replace(/^﻿/, ""));
 const today = new Date().toISOString().slice(0, 10);
 const items = rows.slice(0, 24);
-const messages = buildDigest(mode as "daily", items, Math.max(0, rows.length - 24), today);
+const messages = buildDigest(mode as "daily", items, Math.max(0, rows.length - 24), today).map((m) => m.text);
 console.log(messages.join("\n\n──────── next message ────────\n\n"));

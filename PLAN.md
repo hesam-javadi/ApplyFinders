@@ -357,7 +357,13 @@ Each phase ends with something working.
   - Postings can now be in several countries, and can be open to all fields.
   - Profile changes re-match postings already collected.
   - Checked and rejected: MastersPortal, ScholarshipPortal, EURAXESS funding, Erasmus+ project pages (all 403), ScholarshipDB (TLS), DAAD (browser-only API).
-  - Still open: admin `/sources` alerts, the JSON-LD/sitemap generic adapters, Varbi deadlines, DAAD, single-programme pages (ETH, EPFL).
+- **Status (2026-12-16): second round done.**
+  - Generic `sitemap_jobposting` adapter (sitemap + schema.org JobPosting). It brings back Nature Careers and Times Higher Education through the sitemaps and job pages their robots.txt allows, with exact deadlines and countries.
+  - Varbi deadlines read from each new ad's page.
+  - `curated` adapter for hand-checked yearly rounds (the list starts empty).
+  - Admin `/sources`, and an alert after 3 consecutive failures of a source.
+  - GitHub Actions moved to Node 24 versions.
+  - Not done, on purpose: DAAD (undocumented browser API; check its terms first) and single-programme pages (better as checked `curated.yaml` entries).
 
 ### Phase 5 — Polish & growth
 - `/latest`, `/saved`, "Not relevant" feedback, deadline reminders for saved postings (7 days and 1 day before).
@@ -365,6 +371,9 @@ Each phase ends with something working.
 - Admission-round reminders from a curated program list (section 1.5).
 - Optional free LLM classification for unclassified postings.
 - Let users suggest sources (`/suggest <url>`) → admin reviews → becomes a `sources.yaml` line.
+- **Status (2026-12-16): done**, except the two optional items.
+  - Built: 💾/👎 buttons under every digest item; `/saved` with 🗑 and deadline reminders 7 days and 1 day ahead; `/latest`; `/suggest` stored and forwarded to admins; the `curated` adapter for yearly admission rounds.
+  - Skipped on purpose: an English UI (the bot is Persian by decision) and LLM classification (it would need an API key or account; the rule-based classifier stays free).
 
 ---
 

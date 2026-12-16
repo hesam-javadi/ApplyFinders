@@ -1,8 +1,11 @@
-import { Api, webhookCallback } from "grammy";
+import { webhookCallback } from "grammy";
+
+import { telegramApi } from "./admin";
 import type { BotFullInfo } from "grammy/types";
 
 import { createBot } from "./bot";
-import { cleanup, sendDigests } from "./digest";
+import { MAX_MESSAGES_PER_RUN, type SendFn, cleanup, sendDigests } from "./digest";
+import { sendReminders } from "./reminders";
 import type { Env } from "./env";
 import { handleIngest } from "./ingest";
 import { handleSetup } from "./setup";
@@ -55,18 +58,23 @@ export default {
 
 export async function runScheduled(env: Env, now = new Date()) {
   if (!env.TELEGRAM_BOT_TOKEN) return;
-  const api = new Api(env.TELEGRAM_BOT_TOKEN);
-  const result = await sendDigests(
-    env.DB,
-    async (chatId, html) => {
-      await api.sendMessage(chatId, html, {
-        parse_mode: "HTML",
-        link_preview_options: { is_disabled: true },
-      });
-    },
-    now,
-  );
+  const api = telegramApi(env);
+  const send: SendFn = async (chatId, html, keyboard) => {
+    await api.sendMessage(chatId, html, {
+      parse_mode: "HTML",
+      link_preview_options: { is_disabled: true },
+      reply_markup: keyboard,
+    });
+  };
+  const result = await sendDigests(env.DB, send, now);
   if (result.messages || result.blocked) console.log("digests", JSON.stringify(result));
+  // Reminders share the run's message budget with digests.
+  const reminders = await sendReminders(env.DB, send, now, MAX_MESSAGES_PER_RUN - result.messages);
+  if (reminders.blocked.length) {
+    await env.DB.prepare("UPDATE users SET paused = 1 WHERE chat_id IN (SELECT value FROM json_each(?))")
+      .bind(JSON.stringify(reminders.blocked))
+      .run();
+  }
   // Once a day is plenty; the minute check keeps it to one of the 144 daily runs.
   if (now.getUTCHours() === 0 && now.getUTCMinutes() < 10) await cleanup(env.DB);
 }

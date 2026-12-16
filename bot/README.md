@@ -36,10 +36,18 @@ To see a digest's Persian layout without Telegram, use [scripts/preview-digest.t
 |---|---|
 | `/start` | Onboarding, or the profile if already done |
 | `/profile` | Profile summary with an edit button per section, plus pause/resume |
+| `/latest` | The last 8 postings sent to the user, with save buttons |
+| `/saved` | Saved postings, nearest deadline first, each with a 🗑 remove button |
+| `/suggest <url or text>` | Suggest a source; stored, and forwarded to admins |
 | `/pause`, `/resume` | Stop or restart notifications |
 | `/stop` | Asks for confirmation, then deletes everything stored about the user |
 | `/help` | Help |
-| `/stats` | User counts, only for chat ids in `ADMIN_CHAT_IDS` |
+| `/stats` | Admin only: users, postings, saves, "not relevant" taps, suggestions |
+| `/sources` | Admin only: each source's last run, new items, consecutive failures |
+
+Under every digest message, each item has **💾 save** and **👎 not relevant** buttons. Saved postings with a deadline get a reminder once when 7 days or fewer remain and again on the last day, from 09:00 Tehran time. "Not relevant" taps are stored in `feedback` for tuning the matching later.
+
+**Admins** are the chat ids in the `ADMIN_CHAT_IDS` secret (comma-separated). They get `/stats` and `/sources`, an alert when a source fails 3 collector runs in a row (once, not every run), and each `/suggest`.
 
 Only the Telegram chat id is stored about a person. No names and no usernames. The bot ignores group chats.
 

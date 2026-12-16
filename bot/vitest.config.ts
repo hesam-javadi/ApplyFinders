@@ -36,6 +36,8 @@ export default defineConfig(async () => {
             ADMIN_CHAT_IDS: "900",
             ADMIN_SECRET: "admin-secret-for-tests-only-123",
             INGEST_SECRET: "ingest-secret-for-tests-only-456",
+            // Nothing listens here: any real Telegram call in a test fails fast.
+            TELEGRAM_API_ROOT: "http://127.0.0.1:9",
             BOT_INFO: JSON.stringify({
               id: 123,
               is_bot: true,

@@ -1,0 +1,25 @@
+# Hand-maintained programmes and scholarships (adapter: curated).
+#
+# Use this for application rounds no site publishes in a machine-readable way.
+# Check every entry on the official page before adding it: users see these
+# deadlines as-is. When the next round opens, update `deadline` and users are
+# notified again.
+#
+# Fields: title, url, level (required); institution, countries (ISO codes),
+# fields (taxonomy codes, or [all]), funded (true/false), deadline (YYYY-MM-DD),
+# description.
+#
+# Example (shape only; not a real, checked deadline):
+#
+# entries:
+#   - title: "Example Excellence Scholarship (Master's)"
+#     url: https://www.example.edu/scholarships/excellence
+#     institution: Example University
+#     countries: [CH]
+#     level: [masters, scholarship]
+#     fields: [all]
+#     funded: true
+#     deadline: 2027-12-15
+#     description: Covers tuition and living costs for the whole Master's.
+
+entries: []

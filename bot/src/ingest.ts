@@ -9,7 +9,9 @@
 import type { Profile } from "./db";
 import type { Env } from "./env";
 import { type Posting, matches } from "./match";
+import { newlyFailing, notifyAdmins } from "./admin";
 import { bearerMatches } from "./auth";
+import { fa } from "./i18n/fa";
 
 export const MAX_POSTINGS_PER_REQUEST = 100;
 const MAX_BODY_BYTES = 1_000_000;
@@ -50,7 +52,13 @@ export async function handleIngest(request: Request, env: Env, today = todayUtc(
     const unmatched = await unmatchedPostings(env.DB, postings);
     queued = await enqueueMatches(env.DB, unmatched, today);
   }
-  if (health.length) await recordHealth(env.DB, health);
+  if (health.length) {
+    await recordHealth(env.DB, health);
+    // Tell admins once, when a source reaches the failure threshold.
+    for (const s of await newlyFailing(env.DB, health.map((h) => h.source_id))) {
+      await notifyAdmins(env, fa.admin.alert(s.source_id, s.consecutive_failures, s.last_error ?? ""));
+    }
+  }
 
   return json({ received: incoming.length, valid: postings.length, inserted, queued });
 }

@@ -19,10 +19,9 @@
   //   TELEGRAM_WEBHOOK_SECRET  random string; Telegram echoes it in a header
   //   INGEST_SECRET            random string shared with the collector (Phase 3)
   //   ADMIN_SECRET             random string; enables POST /admin/setup
-  "vars": {
-    // Optional: comma-separated Telegram chat ids allowed to use admin commands.
-    "ADMIN_CHAT_IDS": ""
-  },
+  //   ADMIN_CHAT_IDS           comma-separated Telegram chat ids that get /stats,
+  //                            /sources, source-failure alerts and /suggest notes
+  //                            (a secret so personal ids stay out of the repo)
   // Sends due digests every 10 minutes (free plan allows cron triggers).
   "triggers": { "crons": ["*/10 * * * *"] },
   "observability": { "enabled": true }

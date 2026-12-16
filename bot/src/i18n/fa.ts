@@ -119,14 +119,57 @@ export const fa = {
     "<b>راهنما</b>\n\n" +
     "/start — شروع و ساخت پروفایل\n" +
     "/profile — دیدن و ویرایش پروفایل\n" +
+    "/latest — آخرین موقعیت‌هایی که برایتان فرستاده شد\n" +
+    "/saved — موقعیت‌های ذخیره‌شده (با یادآوری مهلت)\n" +
+    "/suggest — پیشنهاد یک سایت یا منبع تازه\n" +
     "/pause — توقف موقت ارسال موقعیت‌ها\n" +
     "/resume — ادامهٔ ارسال\n" +
     "/stop — حذف حساب و همهٔ اطلاعات\n" +
     "/help — همین راهنما\n\n" +
+    "زیر هر پیام موقعیت‌ها: 💾 ذخیره (۷ روز و ۱ روز مانده به مهلت یادآوری می‌کنم) و " +
+    "👎 نامرتبط (کمک می‌کند پیشنهادها بهتر شوند).\n\n" +
     "موقعیت‌ها از سایت‌های رسمی دانشگاه‌ها و پایگاه‌های آگهی دانشگاهی جمع می‌شوند. " +
     "همیشه شرایط و مهلت را در صفحهٔ اصلی آگهی بررسی کنید.",
   stats: (total: number, active: number) =>
     `👥 کاربران: ${faNum(total)}\n✅ فعال: ${faNum(active)}`,
+  statsMore: (s: { saved: number; not_relevant: number; suggestions: number; postings: number }) =>
+    `📄 موقعیت‌های ذخیره‌شده در پایگاه: ${faNum(s.postings)}\n` +
+    `💾 ذخیره‌ها: ${faNum(s.saved)}\n👎 نامرتبط: ${faNum(s.not_relevant)}\n📮 پیشنهادها: ${faNum(s.suggestions)}`,
+
+  lists: {
+    savedTitle: (n: number) => `💾 <b>موقعیت‌های ذخیره‌شدهٔ شما (${faNum(n)})</b>`,
+    savedEmpty: "هنوز موقعیتی ذخیره نکرده‌اید. زیر هر پیام موقعیت‌ها، دکمهٔ 💾 را بزنید.",
+    savedFooter: "🗑 = حذف از فهرست. ۷ روز و ۱ روز مانده به هر مهلت یادآوری می‌کنم.",
+    savedMore: (n: number) => `و ${faNum(n)} موقعیت دیگر با مهلت دورتر.`,
+    latestTitle: (n: string) => `🕘 <b>${n} موقعیت آخری که برایتان فرستادم</b>`,
+    latestEmpty: "هنوز موقعیتی برایتان فرستاده نشده. هر موقعیت تازه‌ای که با پروفایلتان جور باشد خبرتان می‌کنم.",
+    savedOk: "ذخیره شد 💾 فهرست: /saved",
+    alreadySaved: "قبلاً ذخیره شده بود 💾",
+    removed: "از فهرست حذف شد 🗑",
+    notRelevantOk: "ممنون، ثبت شد 👍",
+    gone: "این موقعیت دیگر در دسترس نیست.",
+  },
+
+  reminders: {
+    title: "⏰ <b>یادآوری مهلت موقعیت‌های ذخیره‌شده</b>",
+    footer: "فهرست کامل: /saved",
+  },
+
+  suggest: {
+    usage:
+      "نشانی سایت یا توضیح منبع را بعد از دستور بنویسید، مثلاً:\n<code>/suggest https://www.example.edu/jobs</code>",
+    thanks: "ممنون! پیشنهادتان ثبت شد و بررسی می‌شود 🙏",
+    adminNote: (chatId: number, text: string) => `📮 <b>پیشنهاد منبع</b> (از ${chatId}):\n${escapeHtml(text)}`,
+  },
+
+  admin: {
+    sourcesTitle: "📡 <b>وضعیت منابع</b> (آخرین اجرای جمع‌آوری)",
+    sourcesEmpty: "هنوز گزارشی از جمع‌آوری نرسیده.",
+    failures: "خطای پیاپی",
+    newItems: "مورد تازه",
+    alert: (source: string, n: number, error: string) =>
+      `🚨 <b>منبع ${escapeHtml(source)}</b> در ${faNum(n)} اجرای پیاپی خطا داده:\n<code>${escapeHtml(error.slice(0, 300))}</code>`,
+  },
 
   profile: {
     title: "📋 <b>پروفایل شما</b>",
@@ -163,7 +206,9 @@ export const fa = {
     dropped: (n: number) =>
       `➕ ${faNum(n)} موقعیت دیگر هم بود که جا نشد. ` +
       "اگر تعدادشان زیاد است، با /profile حوزه یا کشورها را محدودتر کنید.",
-    footer: "شرایط و مهلت را همیشه در صفحهٔ اصلی آگهی بررسی کنید. تنظیمات: /profile",
+    footer:
+      "شرایط و مهلت را همیشه در صفحهٔ اصلی آگهی بررسی کنید.\n" +
+      "💾 ذخیره (با یادآوری مهلت) · 👎 نامرتبط · تنظیمات: /profile",
   },
 
   frequency: {
@@ -205,6 +250,9 @@ export const fa = {
   commands: [
     { command: "start", description: "شروع و ساخت پروفایل" },
     { command: "profile", description: "دیدن و ویرایش پروفایل" },
+    { command: "latest", description: "آخرین موقعیت‌های فرستاده‌شده" },
+    { command: "saved", description: "موقعیت‌های ذخیره‌شده" },
+    { command: "suggest", description: "پیشنهاد منبع تازه" },
     { command: "pause", description: "توقف موقت ارسال" },
     { command: "resume", description: "ادامهٔ ارسال" },
     { command: "stop", description: "حذف حساب و همهٔ اطلاعات" },

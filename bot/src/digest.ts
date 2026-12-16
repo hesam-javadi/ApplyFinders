@@ -3,6 +3,8 @@
 // Free-plan budget: a Worker invocation may make 50 subrequests, so one run
 // sends at most MAX_MESSAGES_PER_RUN messages; the rest go out on the next run
 // (the cron fires every 10 minutes).
+import { InlineKeyboard } from "grammy";
+
 import { countryName } from "./data/countries";
 import { levelName } from "./data/levels";
 import type { DigestMode } from "./db";
@@ -14,7 +16,13 @@ export const MAX_ITEMS_PER_DIGEST = 24;
 export const MAX_MESSAGES_PER_RUN = 35;
 const DIGEST_HOUR_TEHRAN = 9;
 
-export type SendFn = (chatId: number, html: string) => Promise<void>;
+export type SendFn = (chatId: number, html: string, keyboard?: InlineKeyboard) => Promise<void>;
+
+export interface DigestMessage {
+  text: string;
+  /** 💾 save / 👎 not relevant, one pair per item that has an id. */
+  keyboard?: InlineKeyboard;
+}
 
 export interface RunResult {
   users: number;
@@ -88,7 +96,7 @@ export async function sendDigests(db: D1Database, send: SendFn, now = new Date()
 
     try {
       for (const m of messages) {
-        await send(user.chat_id, m);
+        await send(user.chat_id, m.text, m.keyboard);
         budget--;
       }
     } catch (e) {
@@ -166,7 +174,8 @@ export function isDue(mode: DigestMode, lastIso: string | null, now: Date): bool
 
 // --- formatting ---------------------------------------------------------------
 
-type DigestItem = Pick<QueuedRow, "url" | "title" | "institution" | "country" | "funded" | "deadline"> & {
+export type DigestItem = Pick<QueuedRow, "url" | "title" | "institution" | "country" | "funded" | "deadline"> & {
+  id?: number;
   level: string | string[];
   countries?: string | string[];
 };
@@ -185,17 +194,43 @@ export function formatCountries(item: Pick<DigestItem, "country" | "countries">)
   return joinFa(shown).replace(/، \+/, " +");
 }
 
-export function buildDigest(mode: DigestMode, items: DigestItem[], dropped: number, today: string): string[] {
+export function buildDigest(
+  mode: DigestMode,
+  items: DigestItem[],
+  dropped: number,
+  today: string,
+): DigestMessage[] {
   const pages: DigestItem[][] = [];
   for (let i = 0; i < items.length; i += ITEMS_PER_MESSAGE) pages.push(items.slice(i, i + ITEMS_PER_MESSAGE));
   return pages.map((page, i) => {
+    const first = i * ITEMS_PER_MESSAGE + 1;
     const head =
       fa.digest.header[mode](items.length) + (pages.length > 1 ? fa.digest.page(i + 1, pages.length) : "");
-    const body = page.map((item, j) => formatItem(item, i * ITEMS_PER_MESSAGE + j + 1, today));
+    const body = page.map((item, j) => formatItem(item, first + j, today));
     const last = i === pages.length - 1;
     const tail = last ? [...(dropped ? [fa.digest.dropped(dropped)] : []), fa.digest.footer] : [];
-    return [head, ...body, ...tail].join("\n\n");
+    return { text: [head, ...body, ...tail].join("\n\n"), keyboard: itemButtons(page, first) };
   });
+}
+
+/** [💾 ۱][👎 ۱][💾 ۲][👎 ۲] per row; numbers match the items in the message. */
+export function itemButtons(
+  items: Pick<DigestItem, "id">[],
+  first: number,
+  actions: { label: string; prefix: string }[] = [
+    { label: "💾", prefix: "sv" },
+    { label: "👎", prefix: "nr" },
+  ],
+): InlineKeyboard | undefined {
+  const kb = new InlineKeyboard();
+  let any = false;
+  items.forEach((item, j) => {
+    if (item.id === undefined) return;
+    any = true;
+    for (const a of actions) kb.text(`${a.label} ${faNum(first + j)}`, `${a.prefix}:${item.id}`);
+    if (j % 2 === 1) kb.row();
+  });
+  return any ? kb : undefined;
 }
 
 export function formatItem(item: DigestItem, n: number, today: string): string {

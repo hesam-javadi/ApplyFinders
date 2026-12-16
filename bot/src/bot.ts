@@ -6,8 +6,13 @@ import { FIELD_AREAS } from "./data/fields";
 import { LEVEL_CODES, type Level } from "./data/levels";
 import { type DigestMode, type Profile, type Step, Store, type User } from "./db";
 import type { Env } from "./env";
+import { adminIds, feedbackStats, notifyAdmins, saveSuggestion, sourcesReport } from "./admin";
 import { fa } from "./i18n/fa";
+import { todayUtc } from "./ingest";
+import { latestItems, latestScreen, markNotRelevant, savePosting, savedItems, savedScreen, unsave } from "./lists";
 import * as S from "./screens";
+
+const NO_PREVIEW = { is_disabled: true };
 
 export const MAX_KEYWORDS = 20;
 const MAX_KEYWORD_LENGTH = 50;
@@ -28,12 +33,7 @@ const HTML = { parse_mode: "HTML" as const };
 export function createBot(env: Env, botInfo?: BotFullInfo): Bot {
   const bot = new Bot(env.TELEGRAM_BOT_TOKEN, { botInfo });
   const store = new Store(env.DB);
-  const admins = new Set(
-    (env.ADMIN_CHAT_IDS ?? "")
-      .split(",")
-      .map((s) => Number(s.trim()))
-      .filter(Boolean),
-  );
+  const admins = new Set(adminIds(env));
 
   // Private chats only: in groups the bot stays silent.
   bot.use(async (ctx, next) => {
@@ -81,7 +81,31 @@ export function createBot(env: Env, botInfo?: BotFullInfo): Bot {
   bot.command("stats", async (ctx) => {
     if (!admins.has(ctx.chat.id)) return void (await ctx.reply(fa.unknown));
     const { total, active } = await store.countUsers();
-    await ctx.reply(fa.stats(total, active));
+    await ctx.reply(`${fa.stats(total, active)}\n${fa.statsMore(await feedbackStats(env.DB))}`);
+  });
+
+  bot.command("sources", async (ctx) => {
+    if (!admins.has(ctx.chat.id)) return void (await ctx.reply(fa.unknown));
+    await ctx.reply(await sourcesReport(env.DB), HTML);
+  });
+
+  bot.command("latest", async (ctx) => {
+    const s = latestScreen(await latestItems(env.DB, ctx.chat.id), todayUtc());
+    await ctx.reply(s.text, { ...HTML, reply_markup: s.keyboard, link_preview_options: NO_PREVIEW });
+  });
+
+  bot.command("saved", async (ctx) => {
+    const { items, total } = await savedItems(env.DB, ctx.chat.id);
+    const s = savedScreen(items, total, todayUtc());
+    await ctx.reply(s.text, { ...HTML, reply_markup: s.keyboard, link_preview_options: NO_PREVIEW });
+  });
+
+  bot.command("suggest", async (ctx) => {
+    const text = ctx.match.trim();
+    if (!text) return void (await ctx.reply(fa.suggest.usage, HTML));
+    await saveSuggestion(env.DB, ctx.chat.id, text);
+    await ctx.reply(fa.suggest.thanks);
+    await notifyAdmins(env, fa.suggest.adminNote(ctx.chat.id, text), ctx.api);
   });
 
   // --- buttons -----------------------------------------------------------------
@@ -90,6 +114,27 @@ export function createBot(env: Env, botInfo?: BotFullInfo): Bot {
     const chatId = ctx.chat?.id ?? ctx.from.id;
     const data = ctx.callbackQuery.data;
     const [action = "", arg = "", arg2 = ""] = data.split(":");
+
+    // Buttons under posting lists: 💾 save, 👎 not relevant, 🗑 remove from /saved.
+    if (action === "sv" || action === "nr" || action === "us") {
+      const id = Number(arg);
+      if (!Number.isInteger(id)) return void (await ctx.answerCallbackQuery());
+      await store.ensureUser(chatId);
+      if (action === "sv") {
+        const r = await savePosting(env.DB, chatId, id);
+        const text = r === "saved" ? fa.lists.savedOk : r === "already" ? fa.lists.alreadySaved : fa.lists.gone;
+        return void (await ctx.answerCallbackQuery({ text }));
+      }
+      if (action === "nr") {
+        const ok = await markNotRelevant(env.DB, chatId, id);
+        return void (await ctx.answerCallbackQuery({ text: ok ? fa.lists.notRelevantOk : fa.lists.gone }));
+      }
+      await unsave(env.DB, chatId, id);
+      await ctx.answerCallbackQuery({ text: fa.lists.removed });
+      const { items, total } = await savedItems(env.DB, chatId);
+      await edit(ctx, savedScreen(items, total, todayUtc()));
+      return;
+    }
 
     if (action === "st") {
       // /stop confirmation works even for users who never finished onboarding.

@@ -37,6 +37,8 @@ Tests use saved pages in `tests/fixtures/` and never touch the network.
 |---|---|
 | A site with an RSS/Atom feed | Add an `adapter: rss` entry to `sources.yaml` |
 | Another university on Varbi | Copy a `varbi-*` entry and change the subdomain |
+| A job board with a sitemap whose job pages carry schema.org JobPosting | Add an `adapter: sitemap_jobposting` entry (sitemap URL + `url_pattern` with the job id as group 1) |
+| A programme or scholarship with a yearly round | Add a checked entry to `curated.yaml` |
 | A new aggregator or recruitment platform | Write `applyfinders/adapters/<name>.py`, register it, add fixture tests |
 | Field keywords in another language | Add `applyfinders/taxonomy.<lang>.yaml` (see `taxonomy.sv.yaml`) |
 
@@ -46,8 +48,11 @@ Always check the site's `robots.txt` and terms first. The fetcher refuses URLs t
 
 ```
 applyfinders/
-  adapters/      one file per source type: rss (generic), jobsacuk, euraxess,
-                 erasmus_mundus (EU joint Master's), studyinsweden (scholarships)
+  adapters/      one file per source type: rss (generic), varbi (RSS + deadlines),
+                 sitemap_jobposting (any sitemap + schema.org JobPosting),
+                 jobsacuk, euraxess, erasmus_mundus (EU joint Master's),
+                 studyinsweden (scholarships), curated (curated.yaml)
+  jsonld.py      schema.org JobPosting reader
   institutions.py university name -> country via ROR (ror.org)
   http.py        polite fetcher: user agent, robots.txt, delay, retries
   robots.py      robots.txt matcher with * and $ wildcards
@@ -67,7 +72,7 @@ applyfinders/
 
 ## Known limits
 
-- Varbi feeds have no deadlines. The job pages need to be fetched for that.
+- Varbi deadlines come from each ad's page, read once when the ad is new (40 pages per university per run at most). Ads seen before this was added have none.
 - Erasmus Mundus programmes have no single deadline in the catalogue (each consortium sets its own, usually October to February).
 - Field keywords exist only in English and Swedish. Titles in other languages get level tags but often no field tags.
 - EURAXESS is disabled: its `robots.txt` started blocking `/jobs/*` on 2026-12-15.

@@ -31,14 +31,14 @@ jobs:
       run:
         working-directory: collector
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@v10.4.2  # setup-uv has no floating major tags after v7
 
       # Remembers which postings were already sent. If the cache is ever lost,
       # nothing is sent twice: the bot also ignores postings it already has.
       - name: Restore seen-state
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: collector/state
           key: seen-${{ github.run_id }}
@@ -62,7 +62,7 @@ jobs:
 
       - name: Save seen-state
         if: success()
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: collector/state
           key: seen-${{ github.run_id }}

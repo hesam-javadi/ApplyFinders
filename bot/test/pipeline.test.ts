@@ -250,7 +250,7 @@ describe("digest formatting", () => {
       funded: 1,
       level: '["phd","postdoc"]',
     }));
-    const msgs = buildDigest("daily", items, 3, TODAY);
+    const msgs = buildDigest("daily", items, 3, TODAY).map((m) => m.text);
     expect(msgs).toHaveLength(2);
     expect(msgs[0]).toContain("خلاصهٔ روزانه: ۱۰ موقعیت تازه");
     expect(msgs[0]).toContain("(۱ از ۲)");

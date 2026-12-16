@@ -4,7 +4,8 @@
 #
 # Fields:
 #   id        unique, stable (it is part of every posting's key)
-#   adapter   one of: rss, euraxess, jobsacuk, erasmus_mundus, studyinsweden
+#   adapter   one of: rss, varbi, euraxess, jobsacuk, sitemap_jobposting,
+#             erasmus_mundus, studyinsweden, curated
 #   params    adapter-specific settings
 #   defaults  used when an item doesn't say (country, institution, city, language, level, funded)
 #   enabled   false to skip without deleting
@@ -14,6 +15,7 @@
 #
 # Checked 2026-12-15, not usable:
 #   - Nature Careers, Times Higher Education unijobs: robots.txt disallows /jobsrss/
+#     (their sitemaps and job pages are allowed: used via sitemap_jobposting below)
 #   - FindAPhD, AcademicPositions: return 403 to bots
 #   - EURAXESS: robots.txt changed on 2026-12-15 to "Disallow: /jobs/*" (it allowed
 #     /jobs/search?page=N earlier that day). Adapter kept; re-enable if that changes.
@@ -44,7 +46,28 @@ sources:
     adapter: studyinsweden
     params: { applicant_country: IR }
 
+  # Hand-maintained yearly rounds (see curated.yaml; empty until you add entries).
+  - id: curated
+    adapter: curated
+
   # --- Aggregators ----------------------------------------------------------
+  # Madgex job boards: newest job pages from the job sitemap, read via their
+  # schema.org JobPosting data (exact deadline and country). max_new caps the
+  # job pages fetched per run (2 s apart).
+  - id: nature-careers
+    adapter: sitemap_jobposting
+    params:
+      sitemap: https://www.nature.com/naturecareers/sitemap2-1.xml
+      url_pattern: '/naturecareers/job/(\d+)/'
+      max_new: 40
+
+  - id: the-unijobs
+    adapter: sitemap_jobposting
+    params:
+      sitemap: https://www.timeshighereducation.com/unijobs/sitemap2-1.xml
+      url_pattern: '/unijobs/listing/(\d+)/'
+      max_new: 40
+
   - id: jobsacuk
     adapter: jobsacuk
     params: { max_pages: 3 }
@@ -57,32 +80,33 @@ sources:
 
   # --- Varbi (recruitment platform used by most Swedish universities) --------
   # Every Varbi customer has https://<org>.varbi.com/what:rssfeed/ . Titles are in
-  # the language the university wrote the ad in (Swedish or English).
+  # the language the university wrote the ad in (Swedish or English). The varbi
+  # adapter also reads each new ad's page once for its deadline (max_details per run).
   # funded: true because Swedish PhD and postdoc posts on these portals are
   # salaried employment (doktorandanställning); explicit "self-funded" still wins.
   - id: varbi-kth
-    adapter: rss
-    params: { url: "https://kth.varbi.com/what:rssfeed/" }
+    adapter: varbi
+    params: { org: kth, max_details: 40 }
     defaults: { institution: "KTH Royal Institute of Technology", country: SE, city: Stockholm, funded: true }
 
   - id: varbi-lu
-    adapter: rss
-    params: { url: "https://lu.varbi.com/what:rssfeed/" }
+    adapter: varbi
+    params: { org: lu, max_details: 40 }
     defaults: { institution: "Lund University", country: SE, city: Lund, funded: true }
 
   - id: varbi-uu
-    adapter: rss
-    params: { url: "https://uu.varbi.com/what:rssfeed/" }
+    adapter: varbi
+    params: { org: uu, max_details: 40 }
     defaults: { institution: "Uppsala University", country: SE, city: Uppsala, funded: true }
 
   - id: varbi-su
-    adapter: rss
-    params: { url: "https://su.varbi.com/what:rssfeed/" }
+    adapter: varbi
+    params: { org: su, max_details: 40 }
     defaults: { institution: "Stockholm University", country: SE, city: Stockholm, funded: true }
 
   - id: varbi-umu
-    adapter: rss
-    params: { url: "https://umu.varbi.com/what:rssfeed/" }
+    adapter: varbi
+    params: { org: umu, max_details: 40 }
     defaults: { institution: "Umeå University", country: SE, city: Umeå, funded: true }
 
   # --- Template for any other RSS/Atom feed ----------------------------------
