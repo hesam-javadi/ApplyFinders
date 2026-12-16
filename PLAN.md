@@ -352,6 +352,12 @@ Each phase ends with something working.
 - Remaining aggregators; cross-source dedupe; full field taxonomy.
 - `sources_health` + admin `/sources`; Action fails loudly (and messages the admin) when a source returns 0 items for 3 runs in a row.
 - **Done when:** 8+ sources, dedupe works, broken sources are reported automatically.
+- **Status (2026-12-16): first round done** (Master's and scholarships, because the first live run showed the owner's own profile matched nothing).
+  - New sources: Erasmus Mundus catalogue (200 EU-funded joint Master's, countries via ROR for the newest 30) and Study in Sweden scholarships (32 open to Iranian applicants). That makes 8 enabled sources.
+  - Postings can now be in several countries, and can be open to all fields.
+  - Profile changes re-match postings already collected.
+  - Checked and rejected: MastersPortal, ScholarshipPortal, EURAXESS funding, Erasmus+ project pages (all 403), ScholarshipDB (TLS), DAAD (browser-only API).
+  - Still open: admin `/sources` alerts, the JSON-LD/sitemap generic adapters, Varbi deadlines, DAAD, single-programme pages (ETH, EPFL).
 
 ### Phase 5 — Polish & growth
 - `/latest`, `/saved`, "Not relevant" feedback, deadline reminders for saved postings (7 days and 1 day before).

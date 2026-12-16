@@ -1,3 +1,4 @@
+import { rebuildQueue } from "./backfill";
 import type { Level } from "./data/levels";
 
 export type Step =
@@ -159,6 +160,11 @@ export class Store {
         chatId,
       )
       .run();
+  }
+
+  /** Re-matches stored postings against this profile; returns how many are queued. */
+  async rebuildQueue(chatId: number, p: Profile, today = new Date().toISOString().slice(0, 10)) {
+    return rebuildQueue(this.db, chatId, p, today);
   }
 
   /** /stop: removes everything stored about this chat. */

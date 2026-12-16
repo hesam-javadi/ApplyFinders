@@ -7,7 +7,7 @@ import { countryName } from "./data/countries";
 import { levelName } from "./data/levels";
 import type { DigestMode } from "./db";
 import { escapeAttr, escapeHtml, fa, faDeadline, faNum, flag, joinFa } from "./i18n/fa";
-import { type Posting, daysBetween } from "./match";
+import { EUROPE, type Posting, daysBetween } from "./match";
 
 export const ITEMS_PER_MESSAGE = 8;
 export const MAX_ITEMS_PER_DIGEST = 24;
@@ -35,6 +35,7 @@ interface QueuedRow {
   title: string;
   institution: string | null;
   country: string | null;
+  countries: string;
   level: string;
   funded: number | null;
   deadline: string | null;
@@ -55,7 +56,7 @@ export async function sendDigests(db: D1Database, send: SendFn, now = new Date()
 
   const { results: rows } = await db
     .prepare(
-      `SELECT q.chat_id, p.id, p.url, p.title, p.institution, p.country, p.level, p.funded, p.deadline
+      `SELECT q.chat_id, p.id, p.url, p.title, p.institution, p.country, p.countries, p.level, p.funded, p.deadline
        FROM queue q JOIN postings p ON p.id = q.posting_id
        WHERE q.chat_id IN (SELECT value FROM json_each(?1))
        ORDER BY q.chat_id, p.deadline IS NULL, p.deadline, p.id`,
@@ -167,7 +168,22 @@ export function isDue(mode: DigestMode, lastIso: string | null, now: Date): bool
 
 type DigestItem = Pick<QueuedRow, "url" | "title" | "institution" | "country" | "funded" | "deadline"> & {
   level: string | string[];
+  countries?: string | string[];
 };
+
+const MAX_COUNTRIES_SHOWN = 3;
+
+/** "🇸🇪 سوئد، 🇪🇸 اسپانیا +۲" or "🇪🇺 چند کشور اروپایی". */
+export function formatCountries(item: Pick<DigestItem, "country" | "countries">): string {
+  const raw = item.countries ?? [];
+  const list: string[] = (Array.isArray(raw) ? raw : JSON.parse(raw)).filter((c: string) => c !== EUROPE);
+  const all = list.length ? list : item.country ? [item.country] : [];
+  const europe = (Array.isArray(raw) ? raw : JSON.parse(raw)).includes(EUROPE);
+  const shown = all.slice(0, MAX_COUNTRIES_SHOWN).map((c) => `${flag(c)} ${countryName(c)}`);
+  if (all.length > MAX_COUNTRIES_SHOWN) shown.push(`+${faNum(all.length - MAX_COUNTRIES_SHOWN)}`);
+  if (europe) shown.push(fa.digest.severalEuropean);
+  return joinFa(shown).replace(/، \+/, " +");
+}
 
 export function buildDigest(mode: DigestMode, items: DigestItem[], dropped: number, today: string): string[] {
   const pages: DigestItem[][] = [];
@@ -186,7 +202,7 @@ export function formatItem(item: DigestItem, n: number, today: string): string {
   const levels: string[] = Array.isArray(item.level) ? item.level : JSON.parse(item.level);
   const where = [
     item.institution ? `🏛 ${escapeHtml(cut(item.institution, 90))}` : "",
-    item.country ? `${flag(item.country)} ${countryName(item.country)}` : "",
+    formatCountries(item),
   ].filter(Boolean);
   const funded =
     item.funded === 1 ? fa.digest.funded : item.funded === 0 ? fa.digest.unfunded : fa.digest.fundingUnknown;

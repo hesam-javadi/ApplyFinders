@@ -134,10 +134,19 @@ def classify(p: Posting) -> Posting:
     description = fold(p.description)
     strong = f"{title} | {categories}"
 
-    p.level = _levels(strong, description, p.hints) or p.level
-    p.fields, p.keywords = _fields(title, categories, description)
-    p.funded = _funded(f"{strong} | {description} | {fold(p.hints.get('salary') or '')} | "
-                       f"{fold(p.hints.get('funding_programme') or '')}", p.level)
+    # Levels an adapter already knows (e.g. "every Erasmus Mundus item is a Master's
+    # with scholarships") are kept; detected ones are added.
+    detected = _levels(strong, description, p.hints)
+    p.level = p.level + [lvl for lvl in detected if lvl not in p.level]
+    fields, keywords = _fields(title, categories, description)
+    # "all" = open to every field (e.g. a general scholarship); keep it if no field was found.
+    p.fields = fields or [f for f in p.fields if f == "all"]
+    p.keywords = keywords
+    found = _funded(f"{strong} | {description} | {fold(p.hints.get('salary') or '')} | "
+                    f"{fold(p.hints.get('funding_programme') or '')}", p.level)
+    # An adapter's funded=True stands unless the text says it's self-funded.
+    if p.funded is None or found is False:
+        p.funded = found
     return p
 
 

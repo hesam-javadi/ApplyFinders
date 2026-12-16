@@ -89,6 +89,10 @@ export const fa = {
     "از این به بعد موقعیت‌های تازه‌ای را که با شرایطتان جور باشد برایتان می‌فرستم. " +
     "هر وقت خواستید، با /profile تنظیمات را تغییر دهید.",
   saved: "ذخیره شد ✅",
+  backfill: (n: number) =>
+    n > 0
+      ? `🔎 ${faNum(n)} موقعیت باز با پروفایل شما جور است. طبق زمان‌بندی ارسال، برایتان می‌فرستم.`
+      : "🔎 فعلاً موقعیت بازی با این پروفایل پیدا نشد. هر موقعیت تازه‌ای که پیدا شود خبرتان می‌کنم.",
 
   keywordsSaved: (words: string[]) => `ثبت شد: <code>${escapeHtml(words.join(", "))}</code>`,
   keywordsNotEnglish:
@@ -155,6 +159,7 @@ export const fa = {
     fundingUnknown: "💰 بودجه: نامشخص",
     deadline: (date: string, days: number) => `⏳ مهلت: ${date} · ${faNum(days)} روز مانده`,
     noDeadline: "⏳ مهلت: در صفحهٔ آگهی",
+    severalEuropean: "🇪🇺 چند کشور اروپایی",
     dropped: (n: number) =>
       `➕ ${faNum(n)} موقعیت دیگر هم بود که جا نشد. ` +
       "اگر تعدادشان زیاد است، با /profile حوزه یا کشورها را محدودتر کنید.",

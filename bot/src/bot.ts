@@ -295,14 +295,20 @@ async function advance(
   if (user.editing || user.onboarded) {
     await store.setStep(user.chatId, "done");
     user.editing = false;
-    await render(S.profileScreen(user, p, fa.saved));
+    // Frequency doesn't change which postings match; everything else does.
+    const header =
+      from === "frequency"
+        ? fa.saved
+        : `${fa.saved}\n${fa.backfill(await store.rebuildQueue(user.chatId, p))}`;
+    await render(S.profileScreen(user, p, header));
     return;
   }
   const nextStep = STEPS[STEPS.indexOf(from) + 1];
   if (!nextStep) {
     await store.finishOnboarding(user.chatId);
     user.onboarded = true;
-    await render({ text: fa.done(S.profileSummary(user, p)) });
+    const found = await store.rebuildQueue(user.chatId, p);
+    await render({ text: `${fa.done(S.profileSummary(user, p))}\n\n${fa.backfill(found)}` });
     return;
   }
   await store.setStep(user.chatId, nextStep);

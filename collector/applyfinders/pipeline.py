@@ -12,6 +12,7 @@ from .models import Posting
 from .text import fold, squash
 
 _NON_ALNUM = re.compile(r"[^a-z0-9]+")
+EUROPE = "EU"  # see Posting.countries
 
 
 def process(p: Posting, source: SourceConfig) -> Posting:
@@ -22,9 +23,19 @@ def process(p: Posting, source: SourceConfig) -> Posting:
     code = to_country_code(p.country) if p.country else None
     if code is None:
         code = country_from_location(p.city) or country_from_location(p.hints.get("locations"))
-    if code is None:
+    if code is None and not p.countries:
         code = to_country_code(source.defaults.get("country"))
-    p.country = code
+
+    # Countries: normalize, keep order, make sure the main country is included.
+    normalized: list[str] = []
+    for c in p.countries:
+        cc = c if c == EUROPE else to_country_code(c)
+        if cc and cc not in normalized:
+            normalized.append(cc)
+    if code:
+        normalized = [code] + [c for c in normalized if c != code]
+    p.countries = normalized
+    p.country = code or next((c for c in normalized if c != EUROPE), None)
 
     for name in ("institution", "city", "language"):
         if getattr(p, name) is None and source.defaults.get(name):

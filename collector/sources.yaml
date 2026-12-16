@@ -4,9 +4,9 @@
 #
 # Fields:
 #   id        unique, stable (it is part of every posting's key)
-#   adapter   one of: rss, euraxess, jobsacuk
+#   adapter   one of: rss, euraxess, jobsacuk, erasmus_mundus, studyinsweden
 #   params    adapter-specific settings
-#   defaults  used when an item doesn't say (country, institution, city, language, level)
+#   defaults  used when an item doesn't say (country, institution, city, language, level, funded)
 #   enabled   false to skip without deleting
 #
 # Before adding a source, check its robots.txt and terms of use. The fetcher
@@ -17,10 +17,33 @@
 #   - FindAPhD, AcademicPositions: return 403 to bots
 #   - EURAXESS: robots.txt changed on 2026-12-15 to "Disallow: /jobs/*" (it allowed
 #     /jobs/search?page=N earlier that day). Adapter kept; re-enable if that changes.
-# Candidates for Phase 4: AcademicTransfer (NL, allowed, Nuxt app with JSON data),
-# AcademicJobsOnline (has an RSS link that returned 404), more Varbi universities.
+#
+# Checked 2026-12-16 for Master's and scholarships, not usable:
+#   - MastersPortal, ScholarshipPortal, EURAXESS funding: 403 to bots
+#   - ScholarshipDB: TLS certificate chain fails verification
+#   - Erasmus+ project pages: 403 (so Erasmus Mundus countries come from ROR instead)
+#   - DAAD scholarship database: results load in the browser from an undocumented
+#     API; check DAAD's terms before using it
+#   - Study in NL / Study in Denmark / Campus France scholarship finders: URLs 404
+# Candidates: AcademicTransfer (NL, allowed, Nuxt app with JSON data),
+# AcademicJobsOnline (has an RSS link that returned 404), more Varbi universities,
+# single-programme pages (ETH ESOP, EPFL excellence fellowships).
 
 sources:
+  # --- Master's programmes and scholarships ----------------------------------
+  # Erasmus Mundus Joint Masters: EU-funded, full scholarships, 2-4 countries each.
+  # First run reads ~10 catalogue pages and looks up ~150 universities in ROR
+  # (a few minutes); later runs stop at the first page with nothing new.
+  - id: erasmus-mundus
+    adapter: erasmus_mundus
+    params: { max_pages: 12 }
+
+  # Scholarships for studying in Sweden, kept only if open to this applicant
+  # nationality (this bot's users apply from Iran).
+  - id: studyinsweden
+    adapter: studyinsweden
+    params: { applicant_country: IR }
+
   # --- Aggregators ----------------------------------------------------------
   - id: jobsacuk
     adapter: jobsacuk

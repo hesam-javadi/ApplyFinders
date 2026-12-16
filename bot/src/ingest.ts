@@ -59,10 +59,11 @@ export async function handleIngest(request: Request, env: Env, today = todayUtc(
 export async function insertPostings(db: D1Database, postings: Posting[]): Promise<number> {
   const { results } = await db
     .prepare(
-      `INSERT INTO postings (source_id, external_id, url, title, institution, country, city,
+      `INSERT INTO postings (source_id, external_id, url, title, institution, country, countries, city,
          level, fields, keywords, funded, deadline, posted_at, description, fingerprint)
        SELECT j.value->>'$.source_id', j.value->>'$.external_id', j.value->>'$.url',
               j.value->>'$.title', j.value->>'$.institution', j.value->>'$.country',
+              j.value->'$.countries',
               j.value->>'$.city', j.value->'$.level', j.value->'$.fields', j.value->'$.keywords',
               j.value->>'$.funded', j.value->>'$.deadline', j.value->>'$.posted_at',
               j.value->>'$.description', j.value->>'$.fingerprint'
@@ -204,14 +205,19 @@ export function toPosting(v: unknown): Posting | null {
   }
   const level = strList(o.level);
   if (!level.length) return null; // non-academic; nobody could match it
-  const country = str(o.country, 2);
+  const raw = str(o.country, 2);
+  const country = raw && /^[A-Z]{2}$/.test(raw) ? raw : null;
+  // ISO codes, or "EU" (several European countries); older collectors send none.
+  const countries = strList(o.countries).filter((c) => /^[A-Z]{2}$/.test(c)).slice(0, 30);
+  if (country && !countries.includes(country)) countries.unshift(country);
   return {
     source_id,
     external_id,
     url,
     title,
     institution: str(o.institution, 300),
-    country: country && /^[A-Z]{2}$/.test(country) ? country : null,
+    country,
+    countries,
     city: str(o.city, 200),
     level,
     fields: strList(o.fields),

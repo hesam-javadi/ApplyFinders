@@ -25,6 +25,7 @@ function post(over: Partial<Posting> = {}): Posting {
     title: "PhD position in Machine Learning",
     institution: "KTH Royal Institute of Technology",
     country: "SE",
+    countries: [],
     city: "Stockholm",
     level: ["phd"],
     fields: ["cs.ml"],

@@ -17,10 +17,14 @@ class Posting:
     url: str
     title: str
     institution: str | None = None
-    country: str | None = None  # ISO 3166-1 alpha-2, e.g. "DE"
+    country: str | None = None  # ISO 3166-1 alpha-2, e.g. "DE"; the main one
+    # Every country the position or programme runs in (Erasmus Mundus: 2–4).
+    # "EU" means "several European countries, not known which".
+    countries: list[str] = field(default_factory=list)
     city: str | None = None
     level: list[str] = field(default_factory=list)
-    fields: list[str] = field(default_factory=list)  # taxonomy codes, e.g. "cs.ml"
+    # Taxonomy codes, e.g. "cs.ml"; "all" = open to every field.
+    fields: list[str] = field(default_factory=list)
     keywords: list[str] = field(default_factory=list)
     funded: bool | None = None
     language: str | None = None

@@ -19,10 +19,12 @@ All user-facing text is in [src/i18n/fa.ts](src/i18n/fa.ts).
 
 Matching rules:
 - The level must be one of the user's.
-- The country must be in the user's list, unless they chose anywhere.
+- At least one of the posting's countries must be in the user's list, unless they chose anywhere. Erasmus Mundus programmes run in several countries. "EU" (several European countries, exact ones unknown) matches anyone who picked a European country.
 - "Funded only" excludes postings marked self-funded. Unknown funding still passes, because most funded ads don't use exact wording.
 - The deadline must be at least 7 days away.
-- The posting must fit a chosen field (a whole area covers its sub-fields) or contain a keyword. Any excluded keyword rules it out.
+- The posting must fit a chosen field (a whole area covers its sub-fields; postings tagged `all`, like general scholarships, fit every field) or contain a keyword. Any excluded keyword rules it out.
+
+**Profile changes re-match** ([src/backfill.ts](src/backfill.ts)). Finishing onboarding or saving an edit rebuilds the user's queue from postings collected in the last 60 days: still open, not already sent, up to 24. The bot replies with how many it found.
 
 Each cron run sends at most 35 messages, to stay under the free plan's 50 outgoing requests per run. Anything left over goes out on the next run.
 

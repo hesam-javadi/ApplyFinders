@@ -46,7 +46,9 @@ Always check the site's `robots.txt` and terms first. The fetcher refuses URLs t
 
 ```
 applyfinders/
-  adapters/      one file per source type: rss (generic), jobsacuk, euraxess
+  adapters/      one file per source type: rss (generic), jobsacuk, euraxess,
+                 erasmus_mundus (EU joint Master's), studyinsweden (scholarships)
+  institutions.py university name -> country via ROR (ror.org)
   http.py        polite fetcher: user agent, robots.txt, delay, retries
   robots.py      robots.txt matcher with * and $ wildcards
   pipeline.py    country, defaults, classification, fingerprint
@@ -57,8 +59,15 @@ applyfinders/
   run.py         command-line entry point
 ```
 
-## Known limits (Phase 1)
+## Postings in several countries, or open to all fields
 
-- Varbi feeds have no deadlines. The job pages need to be fetched for that (Phase 4).
+- `countries` lists every country a posting runs in; `country` is the main one. `EU` means "several European countries, exact ones unknown".
+- Erasmus Mundus programmes get real countries from their partner universities, looked up in [ROR](https://ror.org), but only for the newest 30 programmes (the RSS feed lists universities for those). The rest are tagged `EU`, because the catalogue's country filter works only in a browser and the Erasmus+ project pages refuse bots.
+- `fields: ["all"]` marks postings open to every field, such as general scholarships. The tag stays only if the classifier finds no field in the title.
+
+## Known limits
+
+- Varbi feeds have no deadlines. The job pages need to be fetched for that.
+- Erasmus Mundus programmes have no single deadline in the catalogue (each consortium sets its own, usually October to February).
 - Field keywords exist only in English and Swedish. Titles in other languages get level tags but often no field tags.
 - EURAXESS is disabled: its `robots.txt` started blocking `/jobs/*` on 2026-12-15.

@@ -109,10 +109,21 @@ export const REGIONS: Group[] = [
 /** Regions that make up the "all of Europe" shortcut. */
 export const EUROPE_REGIONS = ["nordic", "dach", "west", "ukie", "south", "east"];
 
+export const EUROPEAN_COUNTRIES: ReadonlySet<string> = new Set(
+  REGIONS.filter((r) => EUROPE_REGIONS.includes(r.code)).flatMap((r) => r.items.map((c) => c.code)),
+);
+
+const faRegionNames = new Intl.DisplayNames(["fa"], { type: "region" });
+
+/** Persian country name: our own list first, then the runtime's (ICU) names. */
 export function countryName(code: string): string {
   for (const region of REGIONS) {
     const found = region.items.find((c) => c.code === code);
     if (found) return found.fa;
   }
-  return code;
+  try {
+    return faRegionNames.of(code) ?? code;
+  } catch {
+    return code;
+  }
 }
