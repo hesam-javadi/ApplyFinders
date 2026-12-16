@@ -8,8 +8,8 @@
     {
       "binding": "DB",
       "database_name": "applyfinders",
-      // Replace with the id printed by: npx wrangler d1 create applyfinders
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      // From: npx wrangler d1 create applyfinders (not a secret)
+      "database_id": "f384961b-e184-4841-806e-9b9c2b7d7d4c",
       "migrations_dir": "migrations"
     }
   ],
