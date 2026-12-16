@@ -1,0 +1,72 @@
+import { Api, webhookCallback } from "grammy";
+import type { BotFullInfo } from "grammy/types";
+
+import { createBot } from "./bot";
+import { cleanup, sendDigests } from "./digest";
+import type { Env } from "./env";
+import { handleIngest } from "./ingest";
+import { handleSetup } from "./setup";
+
+// Cached per isolate so getMe runs once per cold start, not per update.
+let botInfo: BotFullInfo | undefined;
+
+export default {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    const url = new URL(request.url);
+
+    if (url.pathname === "/telegram" && request.method === "POST") {
+      // Without a secret, anyone could post fake updates; refuse to run.
+      if (!env.TELEGRAM_WEBHOOK_SECRET || !env.TELEGRAM_BOT_TOKEN) {
+        return new Response("bot not configured", { status: 500 });
+      }
+      if (!botInfo && env.BOT_INFO) botInfo = JSON.parse(env.BOT_INFO) as BotFullInfo;
+      const bot = createBot(env, botInfo);
+      if (!botInfo) {
+        await bot.init();
+        botInfo = bot.botInfo;
+      }
+      // Checks the X-Telegram-Bot-Api-Secret-Token header; 401 on mismatch.
+      const handle = webhookCallback(bot, "cloudflare-mod", {
+        secretToken: env.TELEGRAM_WEBHOOK_SECRET,
+      });
+      return handle(request);
+    }
+
+    if (url.pathname === "/admin/setup" && request.method === "POST") {
+      return handleSetup(request, env);
+    }
+
+    if (url.pathname === "/ingest" && request.method === "POST") {
+      return handleIngest(request, env);
+    }
+
+    if (url.pathname === "/" && request.method === "GET") {
+      return new Response("ApplyFinders bot is running.");
+    }
+
+    return new Response("not found", { status: 404 });
+  },
+
+  // Cron Trigger (see wrangler.jsonc): send due digests, then tidy up.
+  async scheduled(_controller, env, ctx) {
+    ctx.waitUntil(runScheduled(env));
+  },
+} satisfies ExportedHandler<Env>;
+
+export async function runScheduled(env: Env, now = new Date()) {
+  if (!env.TELEGRAM_BOT_TOKEN) return;
+  const api = new Api(env.TELEGRAM_BOT_TOKEN);
+  const result = await sendDigests(
+    env.DB,
+    async (chatId, html) => {
+      await api.sendMessage(chatId, html, {
+        parse_mode: "HTML",
+        link_preview_options: { is_disabled: true },
+      });
+    },
+    now,
+  );
+  if (result.messages || result.blocked) console.log("digests", JSON.stringify(result));
+  // Once a day is plenty; the minute check keeps it to one of the 144 daily runs.
+  if (now.getUTCHours() === 0 && now.getUTCMinutes() < 10) await cleanup(env.DB);
+}

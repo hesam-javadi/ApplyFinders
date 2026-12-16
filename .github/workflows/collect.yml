@@ -1,0 +1,68 @@
+name: Collect positions
+
+# Runs the collector every 4 hours and sends new postings to the bot.
+# Free: public repos have unlimited Actions minutes; a run takes a few minutes.
+#
+# Repository secrets (Settings -> Secrets and variables -> Actions):
+#   INGEST_URL     https://applyfinders-bot.<your-subdomain>.workers.dev/ingest
+#   INGEST_SECRET  the same value as the Worker's INGEST_SECRET
+# Until they are set, runs only collect and print a summary.
+#
+# Note: GitHub pauses scheduled workflows in a public repo after 60 days without
+# commits. It emails you first; re-enable it from the Actions tab, or push a commit.
+
+on:
+  schedule:
+    - cron: "17 */4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: collect
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: collector
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+
+      # Remembers which postings were already sent. If the cache is ever lost,
+      # nothing is sent twice: the bot also ignores postings it already has.
+      - name: Restore seen-state
+        uses: actions/cache/restore@v4
+        with:
+          path: collector/state
+          key: seen-${{ github.run_id }}
+          restore-keys: seen-
+
+      - name: Install
+        run: uv sync --frozen
+
+      - name: Collect and send to the bot
+        env:
+          INGEST_URL: ${{ secrets.INGEST_URL }}
+          INGEST_SECRET: ${{ secrets.INGEST_SECRET }}
+          APPLYFINDERS_CONTACT_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          if [ -n "$INGEST_URL" ] && [ -n "$INGEST_SECRET" ]; then
+            uv run python -m applyfinders.run --ingest
+          else
+            echo "::warning::INGEST_URL / INGEST_SECRET not set: collecting without sending."
+            uv run python -m applyfinders.run --dry-run > /dev/null
+          fi
+
+      - name: Save seen-state
+        if: success()
+        uses: actions/cache/save@v4
+        with:
+          path: collector/state
+          key: seen-${{ github.run_id }}

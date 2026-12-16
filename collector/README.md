@@ -1,0 +1,64 @@
+# ApplyFinders collector
+
+Fetches academic positions from the sources in [sources.yaml](sources.yaml), turns them into one common shape, classifies them (level, field, funding, country), drops duplicates and non-academic jobs, and prints only what's new since the last run.
+
+## Setup
+
+Needs [uv](https://docs.astral.sh/uv/) and Python 3.12+.
+
+```powershell
+uv sync
+```
+
+## Run
+
+```powershell
+uv run python -m applyfinders.run --dry-run --max-pages 1
+```
+
+- New postings go to stdout as JSON lines (or `--out file.jsonl`). A summary per source goes to stderr.
+- Without `--dry-run`, seen postings are remembered in `state/seen.sqlite`, so the next run prints only newer ones.
+- `--only jobsacuk varbi-kth` runs only those sources.
+- `--ingest` sends new postings and per-source health to the bot instead of printing them. It needs the `INGEST_URL` and `INGEST_SECRET` environment variables. The seen-state is saved only when sending succeeds, so a failed upload is retried next run. GitHub Actions runs this every 4 hours (`.github/workflows/collect.yml`).
+- Optional: set `APPLYFINDERS_CONTACT_URL` (e.g. your repo URL) so site owners can see who the bot is.
+- A source may set `funded: true` in `defaults` when every post on it is paid (e.g. Swedish university portals). It only fills unknown values.
+
+## Test
+
+```powershell
+uv run pytest
+```
+
+Tests use saved pages in `tests/fixtures/` and never touch the network.
+
+## Adding coverage
+
+| You want to add | Do this |
+|---|---|
+| A site with an RSS/Atom feed | Add an `adapter: rss` entry to `sources.yaml` |
+| Another university on Varbi | Copy a `varbi-*` entry and change the subdomain |
+| A new aggregator or recruitment platform | Write `applyfinders/adapters/<name>.py`, register it, add fixture tests |
+| Field keywords in another language | Add `applyfinders/taxonomy.<lang>.yaml` (see `taxonomy.sv.yaml`) |
+
+Always check the site's `robots.txt` and terms first. The fetcher refuses URLs that `robots.txt` disallows.
+
+## Layout
+
+```
+applyfinders/
+  adapters/      one file per source type: rss (generic), jobsacuk, euraxess
+  http.py        polite fetcher: user agent, robots.txt, delay, retries
+  robots.py      robots.txt matcher with * and $ wildcards
+  pipeline.py    country, defaults, classification, fingerprint
+  classify.py    level / field / funding rules (multilingual)
+  geo.py         country names and cities -> ISO codes
+  taxonomy*.yaml field codes and keywords
+  store.py       SQLite memory of seen postings
+  run.py         command-line entry point
+```
+
+## Known limits (Phase 1)
+
+- Varbi feeds have no deadlines. The job pages need to be fetched for that (Phase 4).
+- Field keywords exist only in English and Swedish. Titles in other languages get level tags but often no field tags.
+- EURAXESS is disabled: its `robots.txt` started blocking `/jobs/*` on 2026-12-15.

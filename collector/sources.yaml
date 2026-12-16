@@ -1,0 +1,70 @@
+# Every place the collector reads from.
+# Adding coverage = adding an entry here. New code is only needed for a new
+# adapter (a new aggregator or a new recruitment platform).
+#
+# Fields:
+#   id        unique, stable (it is part of every posting's key)
+#   adapter   one of: rss, euraxess, jobsacuk
+#   params    adapter-specific settings
+#   defaults  used when an item doesn't say (country, institution, city, language, level)
+#   enabled   false to skip without deleting
+#
+# Before adding a source, check its robots.txt and terms of use. The fetcher
+# refuses URLs that robots.txt disallows.
+#
+# Checked 2026-12-15, not usable:
+#   - Nature Careers, Times Higher Education unijobs: robots.txt disallows /jobsrss/
+#   - FindAPhD, AcademicPositions: return 403 to bots
+#   - EURAXESS: robots.txt changed on 2026-12-15 to "Disallow: /jobs/*" (it allowed
+#     /jobs/search?page=N earlier that day). Adapter kept; re-enable if that changes.
+# Candidates for Phase 4: AcademicTransfer (NL, allowed, Nuxt app with JSON data),
+# AcademicJobsOnline (has an RSS link that returned 404), more Varbi universities.
+
+sources:
+  # --- Aggregators ----------------------------------------------------------
+  - id: jobsacuk
+    adapter: jobsacuk
+    params: { max_pages: 3 }
+    defaults: { country: GB }   # most listings are UK; location text overrides it
+
+  - id: euraxess
+    adapter: euraxess
+    enabled: false              # blocked by robots.txt since 2026-12-15, see above
+    params: { max_pages: 3 }
+
+  # --- Varbi (recruitment platform used by most Swedish universities) --------
+  # Every Varbi customer has https://<org>.varbi.com/what:rssfeed/ . Titles are in
+  # the language the university wrote the ad in (Swedish or English).
+  # funded: true because Swedish PhD and postdoc posts on these portals are
+  # salaried employment (doktorandanställning); explicit "self-funded" still wins.
+  - id: varbi-kth
+    adapter: rss
+    params: { url: "https://kth.varbi.com/what:rssfeed/" }
+    defaults: { institution: "KTH Royal Institute of Technology", country: SE, city: Stockholm, funded: true }
+
+  - id: varbi-lu
+    adapter: rss
+    params: { url: "https://lu.varbi.com/what:rssfeed/" }
+    defaults: { institution: "Lund University", country: SE, city: Lund, funded: true }
+
+  - id: varbi-uu
+    adapter: rss
+    params: { url: "https://uu.varbi.com/what:rssfeed/" }
+    defaults: { institution: "Uppsala University", country: SE, city: Uppsala, funded: true }
+
+  - id: varbi-su
+    adapter: rss
+    params: { url: "https://su.varbi.com/what:rssfeed/" }
+    defaults: { institution: "Stockholm University", country: SE, city: Stockholm, funded: true }
+
+  - id: varbi-umu
+    adapter: rss
+    params: { url: "https://umu.varbi.com/what:rssfeed/" }
+    defaults: { institution: "Umeå University", country: SE, city: Umeå, funded: true }
+
+  # --- Template for any other RSS/Atom feed ----------------------------------
+  - id: example-rss
+    adapter: rss
+    enabled: false
+    params: { url: "https://example.edu/vacancies/feed.xml" }
+    defaults: { institution: "Example University", country: NL }

@@ -1,0 +1,158 @@
+# ApplyFinders bot
+
+Persian Telegram bot on Cloudflare Workers (free plan) with a D1 database. Users build a profile through a 7-step onboarding: level, fields, keywords, excluded keywords, countries, funding, frequency. The collector sends new postings to `/ingest`. The bot matches them against every profile and sends Persian digests.
+
+All user-facing text is in [src/i18n/fa.ts](src/i18n/fa.ts).
+
+## How postings reach users
+
+1. GitHub Actions runs the collector every 4 hours (`.github/workflows/collect.yml`).
+2. The collector POSTs new postings to `/ingest`, in batches of 50, with `Authorization: Bearer <INGEST_SECRET>`.
+3. The Worker stores them; duplicates are ignored by fingerprint and by source + id. It then matches each new posting against active profiles ([src/match.ts](src/match.ts)) and queues the matches. Each posting is marked as matched, so a retried request finishes any matching that didn't happen.
+4. A Cron Trigger runs every 10 minutes ([src/digest.ts](src/digest.ts)):
+   - **Instant** users get up to 8 postings per run.
+   - **Daily** users get one digest per day from 09:00 Tehran time.
+   - **Weekly** users get theirs on Saturdays from 09:00 Tehran time.
+   - A daily or weekly digest has up to 24 postings in up to 3 messages. Anything beyond that is dropped, with a note suggesting a narrower profile.
+   - Postings whose deadline has passed are removed without being sent.
+   - Users who blocked the bot are paused.
+
+Matching rules:
+- The level must be one of the user's.
+- The country must be in the user's list, unless they chose anywhere.
+- "Funded only" excludes postings marked self-funded. Unknown funding still passes, because most funded ads don't use exact wording.
+- The deadline must be at least 7 days away.
+- The posting must fit a chosen field (a whole area covers its sub-fields) or contain a keyword. Any excluded keyword rules it out.
+
+Each cron run sends at most 35 messages, to stay under the free plan's 50 outgoing requests per run. Anything left over goes out on the next run.
+
+To see a digest's Persian layout without Telegram, use [scripts/preview-digest.ts](scripts/preview-digest.ts).
+
+## Commands (shown to users in Persian)
+
+| Command | What it does |
+|---|---|
+| `/start` | Onboarding, or the profile if already done |
+| `/profile` | Profile summary with an edit button per section, plus pause/resume |
+| `/pause`, `/resume` | Stop or restart notifications |
+| `/stop` | Asks for confirmation, then deletes everything stored about the user |
+| `/help` | Help |
+| `/stats` | User counts, only for chat ids in `ADMIN_CHAT_IDS` |
+
+Only the Telegram chat id is stored about a person. No names and no usernames. The bot ignores group chats.
+
+## Develop and test
+
+```powershell
+npm install
+npm test
+npm run typecheck
+```
+
+Tests run inside the real Workers runtime with a local D1. Fake Telegram updates go in, and the bot's API calls are recorded instead of sent. A test also checks that the field codes and levels match the collector's.
+
+Local server (needs `.dev.vars`, copied from `.dev.vars.example`):
+
+```powershell
+npm run db:migrate:local
+npm run dev
+```
+
+## Deploy (free, about 15 minutes)
+
+You need a Telegram account and a free Cloudflare account. Run everything below in this `bot` folder.
+
+**1. Create the bot.** In Telegram, open @BotFather, send `/newbot`, and pick a name and username. Keep the token it gives you private.
+
+**2. Log in to Cloudflare** (opens a browser):
+
+```powershell
+npx wrangler login
+```
+
+**3. Create the database.** Copy the `database_id` it prints into `wrangler.jsonc`, replacing the zeros:
+
+```powershell
+npx wrangler d1 create applyfinders
+```
+
+```powershell
+npm run db:migrate:remote
+```
+
+**4. Generate three random secrets.** This prints three different 64-character values; keep them somewhere safe:
+
+```powershell
+1..3 | ForEach-Object { $b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); ($b | ForEach-Object { $_.ToString("x2") }) -join "" }
+```
+
+**5. Store the secrets in Cloudflare.** Each command asks for the value; paste it:
+
+```powershell
+npx wrangler secret put TELEGRAM_BOT_TOKEN
+```
+
+```powershell
+npx wrangler secret put TELEGRAM_WEBHOOK_SECRET
+```
+
+```powershell
+npx wrangler secret put ADMIN_SECRET
+```
+
+```powershell
+npx wrangler secret put INGEST_SECRET
+```
+
+**6. Deploy.** It prints your Worker's URL, like `https://applyfinders-bot.<your-subdomain>.workers.dev`:
+
+```powershell
+npm run deploy
+```
+
+**7. Connect Telegram to the Worker.** Cloudflare makes this call to Telegram for you, so it works even where `api.telegram.org` is blocked locally. Use your Worker URL and your `ADMIN_SECRET`:
+
+```powershell
+curl.exe -X POST -H "Authorization: Bearer <ADMIN_SECRET>" https://applyfinders-bot.<your-subdomain>.workers.dev/admin/setup
+```
+
+It sets the webhook and the Persian command list and descriptions, and prints a `BOT_INFO` value. Optionally store it with `npx wrangler secret put BOT_INFO` to save one Telegram call per cold start.
+
+Alternative from a machine that can reach Telegram: set `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` and `WORKER_URL` as environment variables, then run `npm run setup:telegram`.
+
+**8. Try it.** Open your bot in Telegram and send `/start`. To see `/stats`, put your chat id in `ADMIN_CHAT_IDS` in `wrangler.jsonc` and deploy again.
+
+**9. Connect the collector.** Put the project on GitHub; a public repo gets unlimited free Actions minutes. In the repo's Settings → Secrets and variables → Actions, add two secrets:
+- `INGEST_URL`: `https://applyfinders-bot.<your-subdomain>.workers.dev/ingest`
+- `INGEST_SECRET`: the same value you gave the Worker in step 5.
+
+Then open the Actions tab, choose **Collect positions**, and click **Run workflow** to test it. From then on it runs every 4 hours.
+
+The first run sends everything currently listed (a few hundred postings), so users who finished onboarding may get a large first digest. Daily and weekly digests cap that at 24 per user.
+
+## Free-plan limits that matter
+
+- 100,000 Worker requests per day. Each button tap is one request; each collector run makes about 8.
+- 10 ms CPU per request. The handlers do a few small D1 queries. Matching 50 postings against a few thousand profiles is the heaviest step; keep an eye on it as users grow.
+- 50 outgoing requests per invocation, which is why a cron run sends at most 35 messages.
+- D1: 5 GB storage, 5 million rows read per day. Postings older than 120 days are deleted daily.
+
+## Layout
+
+```
+src/
+  index.ts      routes: /telegram (webhook), /admin/setup, /ingest, /; cron handler
+  bot.ts        commands, buttons, onboarding flow, keyword parsing
+  screens.ts    text + keyboard for every step (pure functions)
+  db.ts         D1 access: users, profiles
+  ingest.ts     /ingest: validate, store, match, queue, source health
+  match.ts      does a posting fit a profile (pure)
+  digest.ts     cron: who is due, Persian digest formatting, sending
+  auth.ts       constant-time Bearer secret check
+  i18n/fa.ts    all Persian text, Persian dates and digits
+  data/         levels, fields (Persian labels for collector codes), countries by region
+  setup.ts      Telegram webhook/commands setup run from Cloudflare
+migrations/     D1 schema
+scripts/        setup-telegram.ts (local alternative to /admin/setup), preview-digest.ts
+test/           Workers-runtime tests
+```

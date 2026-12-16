@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Example University vacancies</title>
+    <link>https://example.edu/vacancies</link>
+    <description>Open positions</description>
+    <item>
+      <title>Doctoral Researcher in Machine Learning for Climate Models</title>
+      <link>https://example.edu/vacancies/101</link>
+      <guid>vacancy-101</guid>
+      <pubDate>Mon, 14 Dec 2026 09:00:00 +0000</pubDate>
+      <description><![CDATA[<p>A <b>fully funded</b> 4-year position.</p><p>Apply by 31 January.</p>]]></description>
+      <category>Computer Science</category>
+    </item>
+    <item>
+      <title>Postdoc in Organic Synthesis</title>
+      <link>https://example.edu/vacancies/102</link>
+      <guid>vacancy-102</guid>
+      <pubDate>Sun, 13 Dec 2026 09:00:00 +0000</pubDate>
+      <description>Two-year contract in the chemistry department.</description>
+    </item>
+    <item>
+      <title></title>
+      <link>https://example.edu/vacancies/103</link>
+      <description>Item without a title is skipped.</description>
+    </item>
+  </channel>
+</rss>

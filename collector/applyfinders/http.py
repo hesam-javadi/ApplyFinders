@@ -1,0 +1,96 @@
+"""Polite HTTP client: identifies itself, obeys robots.txt, waits between requests."""
+
+from __future__ import annotations
+
+import os
+import time
+from urllib.parse import urlsplit
+
+import httpx
+
+from .robots import Robots
+
+ROBOTS_TOKEN = "ApplyFindersBot"
+# Set APPLYFINDERS_CONTACT_URL (e.g. your repo URL) so site owners can reach you.
+_contact = os.environ.get("APPLYFINDERS_CONTACT_URL")
+USER_AGENT = f"{ROBOTS_TOKEN}/0.1" + (f" (+{_contact})" if _contact else "")
+
+
+class BlockedByRobots(Exception):
+    pass
+
+
+class Fetcher:
+    def __init__(self, delay_seconds: float = 2.0, timeout: float = 30.0, retries: int = 2):
+        self.delay = delay_seconds
+        self.retries = retries
+        self._client = httpx.Client(
+            headers={"User-Agent": USER_AGENT, "Accept-Language": "en"},
+            timeout=timeout,
+            follow_redirects=True,
+        )
+        self._robots: dict[str, Robots] = {}
+        self._last_hit: dict[str, float] = {}
+
+    def close(self) -> None:
+        self._client.close()
+
+    def __enter__(self) -> "Fetcher":
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        self.close()
+
+    def get_text(self, url: str) -> str:
+        parts = urlsplit(url)
+        origin = f"{parts.scheme}://{parts.netloc}"
+        path = parts.path or "/"
+        if parts.query:
+            path += "?" + parts.query
+        if not self._robots_for(origin).allowed(path):
+            raise BlockedByRobots(url)
+
+        last_error: Exception | None = None
+        for attempt in range(self.retries + 1):
+            self._wait(parts.netloc)
+            try:
+                resp = self._client.get(url)
+                if resp.status_code in (429, 500, 502, 503, 504) and attempt < self.retries:
+                    last_error = httpx.HTTPStatusError(
+                        f"HTTP {resp.status_code}", request=resp.request, response=resp
+                    )
+                    time.sleep(self.delay * (attempt + 2))
+                    continue
+                resp.raise_for_status()
+                return resp.text
+            except httpx.TransportError as e:
+                last_error = e
+                time.sleep(self.delay * (attempt + 2))
+        assert last_error is not None
+        raise last_error
+
+    def _robots_for(self, origin: str) -> Robots:
+        if origin not in self._robots:
+            host = urlsplit(origin).netloc
+            self._wait(host)
+            try:
+                resp = self._client.get(origin + "/robots.txt")
+                if resp.status_code >= 500:
+                    # Server trouble: treat the whole site as off-limits this run.
+                    text = "User-agent: *\nDisallow: /"
+                elif resp.status_code >= 400:
+                    text = ""  # no robots.txt means no restrictions
+                else:
+                    text = resp.text
+            except httpx.TransportError:
+                text = "User-agent: *\nDisallow: /"
+            self._robots[origin] = Robots.parse(text, ROBOTS_TOKEN)
+        return self._robots[origin]
+
+    def _wait(self, host: str) -> None:
+        last = self._last_hit.get(host)
+        if last is not None:
+            remaining = self.delay - (time.monotonic() - last)
+            if remaining > 0:
+                time.sleep(remaining)
+        self._last_hit[host] = time.monotonic()

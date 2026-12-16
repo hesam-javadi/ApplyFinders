@@ -1,0 +1,29 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "applyfinders-bot",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "applyfinders",
+      // Replace with the id printed by: npx wrangler d1 create applyfinders
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Secrets (never commit them): set with `npx wrangler secret put <NAME>`,
+  // and for local dev put them in .dev.vars (see .dev.vars.example):
+  //   TELEGRAM_BOT_TOKEN       from @BotFather
+  //   TELEGRAM_WEBHOOK_SECRET  random string; Telegram echoes it in a header
+  //   INGEST_SECRET            random string shared with the collector (Phase 3)
+  //   ADMIN_SECRET             random string; enables POST /admin/setup
+  "vars": {
+    // Optional: comma-separated Telegram chat ids allowed to use admin commands.
+    "ADMIN_CHAT_IDS": ""
+  },
+  // Sends due digests every 10 minutes (free plan allows cron triggers).
+  "triggers": { "crons": ["*/10 * * * *"] },
+  "observability": { "enabled": true }
+}

@@ -1,0 +1,129 @@
+# Field taxonomy: area -> sub-field code -> keywords.
+# Keywords are matched as whole words/phrases, case- and accent-insensitive,
+# against the title, the source's own categories, and the description.
+# Codes are what users pick in the bot, so rename with care.
+#
+# Each area also has a "general" code matched by its own keyword list, used when
+# a posting clearly belongs to the area but no sub-field matched.
+
+cs:
+  name: Computer Science
+  general: [computer science, informatics, computing, software, informatik, informatique]
+  fields:
+    cs.ml: [machine learning, deep learning, artificial intelligence, neural network, neural networks, reinforcement learning, "ai", large language model, large language models, llm, llms]
+    cs.cv: [computer vision, image processing, image analysis, video analysis]
+    cs.nlp: [natural language processing, nlp, computational linguistics, language models, speech recognition]
+    cs.robotics: [robotics, robot, robots, autonomous systems, autonomous vehicles]
+    cs.security: [cybersecurity, cyber security, computer security, cryptography, privacy, network security]
+    cs.systems: [distributed systems, operating systems, cloud computing, high performance computing, hpc, computer architecture, embedded systems]
+    cs.data: [data science, big data, data mining, databases, data engineering]
+    cs.hci: [human-computer interaction, hci, user experience, visualization, visualisation]
+    cs.theory: [algorithms, complexity theory, formal methods, programming languages, logic in computer science]
+    cs.se: [software engineering, software development]
+    cs.quantum: [quantum computing, quantum information, quantum algorithms]
+
+eng:
+  name: Engineering
+  general: [engineering, engineer, ingenieur]
+  fields:
+    eng.electrical: [electrical engineering, electronics, power electronics, power systems, signal processing, microelectronics, semiconductor, semiconductors, telecommunications, wireless communication, wireless communications, photonics]
+    eng.mechanical: [mechanical engineering, fluid mechanics, thermodynamics, mechatronics, tribology, structural dynamics]
+    eng.civil: [civil engineering, structural engineering, geotechnical, geotechnics, transportation engineering, construction]
+    eng.chemical: [chemical engineering, process engineering, catalysis, reaction engineering]
+    eng.materials: [materials science, materials engineering, metallurgy, polymers, composites, nanomaterials, ceramics]
+    eng.aero: [aerospace, aeronautics, aeronautical, space engineering, propulsion]
+    eng.biomedical: [biomedical engineering, bioengineering, medical devices, biomechanics, tissue engineering]
+    eng.energy: [renewable energy, energy systems, batteries, battery, hydrogen, fuel cells, solar energy, wind energy, energy storage]
+    eng.control: [control engineering, control systems, control theory, automation]
+
+phys:
+  name: Physics & Astronomy
+  general: [physics, physik, physique]
+  fields:
+    phys.astro: [astronomy, astrophysics, cosmology, space science, planetary science]
+    phys.condensed: [condensed matter, solid state physics, superconductivity, magnetism]
+    phys.quantum: [quantum, quantum physics, quantum optics, quantum technologies, quantum materials, qubit, qubits]
+    phys.particle: [particle physics, high energy physics, nuclear physics]
+    phys.optics: [optics, lasers, laser physics]
+
+chem:
+  name: Chemistry
+  general: [chemistry, chemie, chimie, chemical]
+  fields:
+    chem.organic: [organic chemistry, organic synthesis, medicinal chemistry]
+    chem.inorganic: [inorganic chemistry, coordination chemistry]
+    chem.physical: [physical chemistry, computational chemistry, theoretical chemistry, spectroscopy]
+    chem.analytical: [analytical chemistry, mass spectrometry, chromatography]
+
+math:
+  name: Mathematics & Statistics
+  general: [mathematics, mathematical, mathematik, mathematiques]
+  fields:
+    math.pure: [algebra, geometry, topology, number theory, pure mathematics]
+    math.applied: [applied mathematics, numerical analysis, optimization, optimisation, differential equations, scientific computing, operations research]
+    math.stats: [statistics, statistical, biostatistics, probability, econometrics, bayesian]
+
+bio:
+  name: Biology & Life Sciences
+  general: [biology, biological sciences, life sciences, biologie]
+  fields:
+    bio.molecular: [molecular biology, cell biology, biochemistry, structural biology, genetics, genomics, epigenetics]
+    bio.micro: [microbiology, virology, immunology, infection biology, bacteria]
+    bio.eco: [ecology, evolution, evolutionary biology, biodiversity, zoology, botany, plant biology, plant sciences, marine biology]
+    bio.neuro: [neuroscience, neurobiology, cognitive neuroscience, brain]
+    bio.compbio: [bioinformatics, computational biology, systems biology]
+    bio.biotech: [biotechnology, synthetic biology]
+
+med:
+  name: Medicine & Health
+  general: [medicine, medical, health, clinical, medizin]
+  fields:
+    med.clinical: [clinical research, clinical trials, oncology, cancer, cardiology, cardiovascular, surgery, radiology, psychiatry, pediatrics, paediatrics]
+    med.public: [public health, epidemiology, global health, health policy, health economics]
+    med.pharma: [pharmacy, pharmacology, pharmaceutical sciences, drug discovery, toxicology]
+    med.nursing: [nursing, midwifery, physiotherapy, rehabilitation, occupational therapy]
+    med.dentistry: [dentistry, dental, oral health]
+    med.vet: [veterinary, animal health]
+
+earth:
+  name: Earth & Environment
+  general: [earth sciences, environmental sciences, environmental science, geosciences]
+  fields:
+    earth.climate: [climate, climate change, meteorology, atmospheric science, atmospheric sciences, oceanography]
+    earth.geo: [geology, geophysics, geochemistry, seismology, hydrology, glaciology]
+    earth.env: [environmental engineering, sustainability, pollution, water resources, circular economy, environmental management]
+    earth.agri: [agriculture, agricultural, agronomy, soil science, food science, forestry, fisheries]
+
+econ:
+  name: Economics & Business
+  general: [economics, business, management, wirtschaft]
+  fields:
+    econ.econ: [economics, macroeconomics, microeconomics, development economics, economic]
+    econ.finance: [finance, financial, accounting, banking, fintech]
+    econ.mgmt: [management, marketing, entrepreneurship, organisational behaviour, organizational behavior, supply chain, operations management, strategy]
+
+social:
+  name: Social Sciences
+  general: [social sciences, social science]
+  fields:
+    social.psych: [psychology, cognitive science, behavioural science, behavioral science]
+    social.soc: [sociology, anthropology, social policy, social work, demography, criminology]
+    social.pol: [political science, politics, international relations, public policy, public administration]
+    social.edu: [education, educational research, pedagogy, teacher education]
+    social.geo: [human geography, urban studies, urban planning, regional planning]
+    social.comm: [communication studies, media studies, journalism]
+
+hum:
+  name: Humanities & Arts
+  general: [humanities, arts]
+  fields:
+    hum.history: [history, archaeology, classics, ancient history]
+    hum.philosophy: [philosophy, ethics, theology, religious studies]
+    hum.lang: [linguistics, languages, literature, english literature, translation studies, comparative literature]
+    hum.arts: [fine art, music, musicology, film studies, theatre, design, architecture, art history]
+
+law:
+  name: Law
+  general: [law, legal, jurisprudence]
+  fields:
+    law.law: [law, legal studies, international law, human rights, criminal law, european law]

@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+collector/state/
+node_modules/
+.wrangler/
+.dev.vars
+.env
+# Bot token kept locally by the owner; never commit it.
+TelegramBotSecret.txt
+*Secret*.txt
