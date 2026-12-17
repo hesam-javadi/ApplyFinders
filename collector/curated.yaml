@@ -11,7 +11,9 @@
 # URLs below were checked on 2026-12-17. A page that moves just stops matching:
 # fix its URL here. Left out because the first upcoming date on their pages is
 # not the non-EU deadline: NTNU, University of Oslo, RWTH Aachen, Sciences Po
-# Emile Boutmy (undergraduate dates come first).
+# Emile Boutmy (undergraduate dates come first); JISPA, UTokyo Komaba MEXT,
+# Schwarzman, Nagoya (first dates on their pages are not application deadlines);
+# Campus China / CSC (refuses bots, HTTP 412).
 #
 # Fields: title, url, level (required); institution, countries (ISO codes),
 # fields (taxonomy codes, or [all]), funded (true/false), deadline (YYYY-MM-DD),
@@ -272,3 +274,138 @@ entries:
   level: [masters, scholarship]
   fields: [all]
   funded: true
+- title: MEXT Japanese Government Scholarship (research students, incl. Master's)
+  url: https://www.studyinjapan.go.jp/en/smap-stopj-applications-research.html
+  institution: MEXT (Japan)
+  countries: [JP]
+  level: [masters, scholarship]
+  fields: [all]
+  funded: true
+- title: MEXT scholarships for international students
+  url: https://www.mext.go.jp/en/policy/education/highered/title02/detail02/sdetail02/1373897.htm
+  institution: MEXT (Japan)
+  countries: [JP]
+  level: [masters, scholarship]
+  fields: [all]
+  funded: true
+- title: 'Study in Japan: scholarships'
+  url: https://www.studyinjapan.go.jp/en/planning/scholarships/
+  institution: JASSO (Japan)
+  countries: [JP]
+  level: [masters, scholarship]
+  fields: [all]
+- title: ADB-Japan Scholarship at Kobe University (GSICS)
+  url: https://www.gsics.kobe-u.ac.jp/en/prospective/adb.html
+  institution: Kobe University
+  countries: [JP]
+  level: [masters, scholarship]
+  fields: [all]
+  funded: true
+- title: Joint Japan/World Bank Graduate Scholarship (JJ/WBGSP)
+  url: https://www.worldbank.org/en/programs/scholarships/jj-wbgsp
+  institution: World Bank / Government of Japan
+  countries: [JP]
+  level: [masters, scholarship]
+  fields: [all]
+  funded: true
+- title: Rotary Yoneyama Memorial Foundation scholarship
+  url: https://www.rotary-yoneyama.or.jp/english/
+  institution: Rotary Yoneyama Memorial Foundation
+  countries: [JP]
+  level: [masters, scholarship]
+  fields: [all]
+  funded: true
+- title: Honjo International Scholarship (foreign students)
+  url: https://www.hisf.or.jp/scholarship/foreigner/
+  institution: Honjo International Scholarship Foundation
+  countries: [JP]
+  level: [masters, scholarship]
+  fields: [all]
+  funded: true
+- title: University of Tokyo scholarships
+  url: https://www.u-tokyo.ac.jp/en/prospective-students/scholarships.html
+  institution: University of Tokyo
+  countries: [JP]
+  level: [masters, scholarship]
+  fields: [all]
+- title: Kyoto University English-taught degree programmes
+  url: https://www.kyoto-u.ac.jp/en/education-campus/education-and-admissions/english-taught-degree-programs
+  institution: Kyoto University
+  countries: [JP]
+  level: [masters]
+  fields: [all]
+- title: Kyoto University Graduate School of Engineering admissions
+  url: https://www.t.kyoto-u.ac.jp/en/admissions/graduate
+  institution: Kyoto University
+  countries: [JP]
+  level: [masters]
+  fields: [all]
+- title: Osaka University graduate admissions
+  url: https://www.osaka-u.ac.jp/en/admissions/graduate
+  institution: Osaka University
+  countries: [JP]
+  level: [masters]
+  fields: [all]
+- title: Tohoku University admissions
+  url: https://www.tohoku.ac.jp/en/admissions/
+  institution: Tohoku University
+  countries: [JP]
+  level: [masters]
+  fields: [all]
+- title: Kyushu University admission
+  url: https://www.kyushu-u.ac.jp/en/admission/
+  institution: Kyushu University
+  countries: [JP]
+  level: [masters]
+  fields: [all]
+- title: University of Tsukuba scholarships
+  url: https://www.tsukuba.ac.jp/en/admissions/financial-scholarships/
+  institution: University of Tsukuba
+  countries: [JP]
+  level: [masters, scholarship]
+  fields: [all]
+- title: Hiroshima University admissions
+  url: https://www.hiroshima-u.ac.jp/en/nyugaku
+  institution: Hiroshima University
+  countries: [JP]
+  level: [masters]
+  fields: [all]
+- title: Waseda GLAS Master's admissions (English-based)
+  url: https://www.waseda.jp/flas/glas/en/applicants/admissions/
+  institution: Waseda University
+  countries: [JP]
+  level: [masters]
+  fields: [all]
+- title: Waseda Science and Engineering graduate admissions
+  url: https://www.waseda.jp/fsci/en/admissions_gs/
+  institution: Waseda University
+  countries: [JP]
+  level: [masters]
+  fields: [all]
+- title: OIST Graduate School admissions (PhD, fully funded)
+  url: https://www.oist.jp/admissions
+  institution: Okinawa Institute of Science and Technology
+  countries: [JP]
+  level: [phd]
+  fields: [all]
+  funded: true
+- title: Yenching Academy of Peking University (Master's in China Studies)
+  url: https://yenchingacademy.pku.edu.cn/
+  institution: Peking University
+  countries: [CN]
+  level: [masters, scholarship]
+  fields: [all]
+  funded: true
+- title: ANSO Scholarship for Young Talents (Master's/PhD, CAS)
+  url: https://www.anso.org.cn/
+  institution: Alliance of International Science Organizations (ANSO)
+  countries: [CN]
+  level: [masters, phd, scholarship]
+  fields: [all]
+  funded: true
+- title: Tsinghua University international graduate admission
+  url: https://yz.tsinghua.edu.cn/en/
+  institution: Tsinghua University
+  countries: [CN]
+  level: [masters]
+  fields: [all]

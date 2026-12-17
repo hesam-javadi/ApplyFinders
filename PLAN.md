@@ -381,6 +381,7 @@ Each phase ends with something working.
   - Erasmus Mundus and Study in Sweden now read each programme's own site for its deadline and details; the 200 + 32 postings already stored are back-filled with one `refresh` run of the Collect workflow.
   - Every posting carries `details` (funding, tuition, requirements, language, eligibility, how to apply, start, duration, deadline note). Digests show the amount or tuition and a deadline note; the new ℹ️ button shows all details. `/ingest` now updates postings it already has instead of ignoring them.
   - Fields made specific: 43 new sub-fields split off broad ones (e.g. "art, architecture and design" → architecture, industrial/product design, graphic design, fashion/interior, music, film/theatre, art history, fine arts). Old codes stay valid with a narrower meaning; migration 0006 gives profiles that had an old code the codes split off from it.
+  - Japan and China: 21 official pages watched (MEXT, JASSO/Study in Japan, Kobe ADB-Japan, JJ/WBGSP, Rotary Yoneyama, Honjo, UTokyo, Kyoto, Osaka, Tohoku, Kyushu, Tsukuba, Hiroshima, Waseda, OIST; Yenching, ANSO, Tsinghua). Not usable: Campus China/CSC (HTTP 412 to bots), JREC-IN (results load separately, no feed or sitemap), most Chinese university international offices (no response or no dates on the page).
 
 ---
 

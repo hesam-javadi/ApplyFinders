@@ -181,7 +181,12 @@ def find_dates(text: str, today: date) -> list[date]:
 _OPENING = re.compile(r"(open|opens|opening|from|start|starts|starting|begin|begins|available)\W{0,3}(on\W{0,3})?$")
 
 
-_RANGE_START = re.compile(r"^\s*(-|–|—|to|till|until|bis)\s")
+_RANGE_START = re.compile(
+    r"^\s*(at\s+\d{1,2}[:.]\d\d\s*(am|pm)?\s*)?(\([^)]{0,25}\)\s*)?(-|–|—|～|~|to\b|till\b|until\b|bis\b)"
+)
+# "November 3 at 10:00 ～ November 17 at 17:00, 2026": a yearless date takes the
+# year written shortly after it.
+_YEAR_AFTER = re.compile(r"^[^.;\n]{0,45}?\b(20\d\d)\b")
 
 
 def _dates_at(t: str, today: date) -> list[tuple[date, int]]:
@@ -193,10 +198,13 @@ def _dates_at(t: str, today: date) -> list[tuple[date, int]]:
         for m in pattern.finditer(t):
             if any(a < m.end() and m.start() < b for a, b in taken):
                 continue  # part of a date already read (e.g. "15 January" in "15 January 2027")
-            d = _to_date(dict(zip(order, m.groups())), today)
+            parts = dict(zip(order, m.groups()))
+            if not parts.get("y") and (y := _YEAR_AFTER.match(t[m.end(): m.end() + 60])):
+                parts["y"] = y.group(1)
+            d = _to_date(parts, today)
             if d:
                 taken.append(m.span())
-                if not _RANGE_START.match(t[m.end(): m.end() + 8]):
+                if not _RANGE_START.match(t[m.end(): m.end() + 40]):
                     out.append((d, m.start()))
     return out
 

@@ -443,3 +443,27 @@ def test_opening_date_skipped_inside_a_deadline_section_too():
 
     note = "Applications for the 2027 intake will open on January 25th, 2027 and will close on April, 4th, 2027."
     assert find_deadline(note, _date(2026, 12, 17), near_words=False) == _date(2027, 4, 4)
+
+
+def test_yearless_dates_take_the_year_written_after_them():
+    from datetime import date as _date
+
+    from applyfinders.details import find_deadline
+
+    today = _date(2026, 12, 17)
+    # the whole range is in 2026: passed, not "next September"
+    assert find_deadline("September 15–October 20, 2026.", today, near_words=False) is None
+    assert find_deadline(
+        "November 3 at 10:00 ～November 17 at 17:00, 2026. June Application: June 1 ～ June 8, 2027",
+        today, near_words=False) == _date(2027, 6, 8)
+    # a year after the end of the sentence does not count
+    assert find_deadline("Apply by 15 March. Results in 2027.", today, near_words=False) == _date(2027, 3, 15)
+
+
+def test_range_start_with_a_time_is_skipped():
+    from datetime import date as _date
+
+    from applyfinders.details import find_deadline
+
+    note = "June Application: June 1 at 10:00 ~ June 8 at 17:00, 2027"
+    assert find_deadline(note, _date(2026, 12, 17), near_words=False) == _date(2027, 6, 8)
