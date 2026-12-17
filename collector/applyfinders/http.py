@@ -41,7 +41,9 @@ class Fetcher:
     def __exit__(self, *exc: object) -> None:
         self.close()
 
-    def get_text(self, url: str) -> str:
+    def get_text(self, url: str, quick: bool = False) -> str:
+        """quick: no retries and a 15 s timeout (for optional extras such as a
+        programme's own website, where a slow site must not hold up the run)."""
         parts = urlsplit(url)
         origin = f"{parts.scheme}://{parts.netloc}"
         path = parts.path or "/"
@@ -51,11 +53,13 @@ class Fetcher:
             raise BlockedByRobots(url)
 
         last_error: Exception | None = None
-        for attempt in range(self.retries + 1):
+        retries = 0 if quick else self.retries
+        timeout = httpx.Timeout(15.0) if quick else httpx.USE_CLIENT_DEFAULT
+        for attempt in range(retries + 1):
             self._wait(parts.netloc)
             try:
-                resp = self._client.get(url)
-                if resp.status_code in (429, 500, 502, 503, 504) and attempt < self.retries:
+                resp = self._client.get(url, timeout=timeout)
+                if resp.status_code in (429, 500, 502, 503, 504) and attempt < retries:
                     last_error = httpx.HTTPStatusError(
                         f"HTTP {resp.status_code}", request=resp.request, response=resp
                     )

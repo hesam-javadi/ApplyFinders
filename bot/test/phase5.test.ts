@@ -45,15 +45,15 @@ beforeEach(async () => {
 });
 
 describe("digest buttons", () => {
-  it("one save and one not-relevant button per item, numbered across messages", () => {
+  it("save, not-relevant and details buttons per item, one item per row, numbered across messages", () => {
     const items = Array.from({ length: 10 }, (_, i) => ({ ...post(), id: 100 + i, funded: 1, level: '["phd"]' }));
     const [first, second] = buildDigest("daily", items, 0, "2026-12-16");
     const data = (kb: DigestMessage["keyboard"]) => kb!.inline_keyboard.flat().map((b) => ("callback_data" in b ? b.callback_data : ""));
     const labels = (kb: DigestMessage["keyboard"]) => kb!.inline_keyboard.flat().map((b) => b.text);
-    expect(data(first!.keyboard).slice(0, 4)).toEqual(["sv:100", "nr:100", "sv:101", "nr:101"]);
-    expect(data(first!.keyboard)).toHaveLength(16);
-    expect(labels(second!.keyboard)[0]).toBe("💾 ۹"); // numbering continues on page 2
-    expect(first!.keyboard!.inline_keyboard[0]).toHaveLength(4); // two items per row
+    expect(data(first!.keyboard).slice(0, 4)).toEqual(["sv:100", "nr:100", "dt:100", "sv:101"]);
+    expect(data(first!.keyboard)).toHaveLength(18);
+    expect(labels(second!.keyboard)[0]).toBe("💾 ۷"); // numbering continues on page 2
+    expect(first!.keyboard!.inline_keyboard[0]).toHaveLength(3); // one item per row
   });
 });
 
@@ -84,10 +84,10 @@ describe("save, not relevant, /saved, /latest", () => {
     const list = await h.say("/saved");
     const text = lastText(list);
     expect(text.indexOf("Sooner deadline")).toBeLessThan(text.indexOf("Later deadline"));
-    expect(lastButtons(list)).toEqual([`us:${sooner}`, `us:${later}`]);
+    expect(lastButtons(list)).toEqual([`us:${sooner}`, `dt:${sooner}`, `us:${later}`, `dt:${later}`]);
     const after = await h.tap(`us:${sooner}`);
     expect(lastText(after)).not.toContain("Sooner deadline");
-    expect(lastButtons(after)).toEqual([`us:${later}`]);
+    expect(lastButtons(after)).toEqual([`us:${later}`, `dt:${later}`]);
   });
 
   it("/latest shows what was sent, newest first, with save buttons", async () => {
@@ -102,7 +102,7 @@ describe("save, not relevant, /saved, /latest", () => {
     ]);
     const calls = await h.say("/latest");
     expect(lastText(calls).indexOf("Second sent")).toBeLessThan(lastText(calls).indexOf("First sent"));
-    expect(lastButtons(calls)).toEqual([`sv:${b}`, `nr:${b}`, `sv:${a}`, `nr:${a}`]);
+    expect(lastButtons(calls)).toEqual([`sv:${b}`, `nr:${b}`, `dt:${b}`, `sv:${a}`, `nr:${a}`, `dt:${a}`]);
   });
 });
 

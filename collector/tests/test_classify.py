@@ -149,3 +149,22 @@ def test_source_default_funded_fills_only_unknown():
     selfpaid = Posting("varbi-kth", "2", "https://x", "PhD position", description="This is a self-funded project.")
     assert process(unknown, src).funded is True
     assert process(selfpaid, src).funded is False
+
+
+@pytest.mark.parametrize("title, expected, not_expected", [
+    ("Master of Arts: Industrial Design", "hum.design", "hum.arch"),
+    ("MSc Architecture and Urban Design", "hum.arch", "hum.design"),
+    ("PhD position in thin film solar cells", None, "hum.film"),
+    ("Master's in Film Studies", "hum.film", None),
+    ("Postdoc in chemical composition of aerosols", None, "hum.music"),
+    ("MSc Power Systems Engineering", "eng.power", None),
+    ("Doktorand i industridesign", "hum.design", None),
+    ("Master's in Supply Chain Management", "econ.scm", None),
+    ("LLM International Law", "law.intl", None),
+])
+def test_specific_fields(title, expected, not_expected):
+    fields = classify(make(title)).fields
+    if expected:
+        assert expected in fields
+    if not_expected:
+        assert not_expected not in fields

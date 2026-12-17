@@ -45,7 +45,9 @@ To see a digest's Persian layout without Telegram, use [scripts/preview-digest.t
 | `/stats` | Admin only: users, postings, saves, "not relevant" taps, suggestions |
 | `/sources` | Admin only: each source's last run, new items, consecutive failures |
 
-Under every digest message, each item has **💾 save** and **👎 not relevant** buttons. Saved postings with a deadline get a reminder once when 7 days or fewer remain and again on the last day, from 09:00 Tehran time. "Not relevant" taps are stored in `feedback` for tuning the matching later.
+Under every digest message, each item has **💾 save**, **👎 not relevant** and **ℹ️ details** buttons (one item per row). ℹ️ sends a new message with the posting's details (funding, tuition, requirements, language, eligibility, how to apply, start, duration), quoted in the ad's original language; it also appears in /saved and /latest. Details live in the `postings.details` JSON column (migration 0005) and are sent by the collector in each posting's `details` object.
+
+Re-sending a posting with the same `source_id` + `external_id` updates it (url, title, description, details; deadline and funded only when the new value is not empty) instead of ignoring it. Updated rows are not matched or queued again, and `/ingest` replies with `inserted` (new rows only) and `updated`. Saved postings with a deadline get a reminder once when 7 days or fewer remain and again on the last day, from 09:00 Tehran time. "Not relevant" taps are stored in `feedback` for tuning the matching later.
 
 **Admins** are the chat ids in the `ADMIN_CHAT_IDS` secret (comma-separated). They get `/stats` and `/sources`, an alert when a source fails 3 collector runs in a row (once, not every run), and each `/suggest`.
 

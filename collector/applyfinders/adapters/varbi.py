@@ -17,6 +17,7 @@ import re
 from collections.abc import Callable, Iterator
 from datetime import date, datetime
 
+from .. import details as detail_parser
 from ..models import Posting
 from .base import register
 from .rss import RssAdapter
@@ -38,7 +39,9 @@ class VarbiAdapter(RssAdapter):
             if budget > 0:
                 budget -= 1
                 try:
-                    p.deadline = parse_deadline(self.fetcher.get_text(english_url(p.url)))
+                    page = self.fetcher.get_text(english_url(p.url))
+                    p.deadline = parse_deadline(page)
+                    p.details = detail_parser.useful(detail_parser.extract(page))
                 except Exception:
                     pass  # the ad still goes out, just without a deadline
             yield p

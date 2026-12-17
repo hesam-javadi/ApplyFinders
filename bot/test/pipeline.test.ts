@@ -156,7 +156,7 @@ describe("/ingest", () => {
       health: [{ source_id: "test", items: 2, error: null }],
     };
     const first = await (await ingest(body)).json();
-    expect(first).toEqual({ received: 4, valid: 2, inserted: 2, queued: 2 });
+    expect(first).toEqual({ received: 4, valid: 2, inserted: 2, updated: 0, queued: 2 });
     expect(await count("SELECT COUNT(*) AS n FROM queue WHERE chat_id = 1")).toBe(1);
     expect(await count("SELECT COUNT(*) AS n FROM queue WHERE chat_id = 2")).toBe(1);
     expect(await count("SELECT COUNT(*) AS n FROM queue WHERE chat_id = 3")).toBe(0);
@@ -244,7 +244,7 @@ describe("digest formatting", () => {
     expect(flag("SE")).toBe("🇸🇪");
   });
 
-  it("builds one message per 8 items, escapes HTML, notes dropped items", () => {
+  it("builds one message per 6 items, escapes HTML, notes dropped items", () => {
     const items = Array.from({ length: 10 }, (_, i) => ({
       ...post({ title: `<script>${i}</script>`, url: 'https://x.edu/a?b="c"&d' }),
       funded: 1,
@@ -308,13 +308,13 @@ describe("sendDigests", () => {
     expect(await count("SELECT COUNT(*) AS n FROM queue WHERE chat_id = 11")).toBe(0);
   });
 
-  it("daily users over 24 items get 3 messages and the rest dropped", async () => {
+  it("daily users over 24 items get 4 messages (6 per message) and the rest dropped", async () => {
     await addUser(12, profile(), "daily");
     await queueFor(12, 30);
     const msgs: string[] = [];
     await sendDigests(env.DB, async (_c, m) => void msgs.push(m), NOW);
-    expect(msgs).toHaveLength(3);
-    expect(msgs[2]).toContain("۶ موقعیت دیگر");
+    expect(msgs).toHaveLength(4);
+    expect(msgs[3]).toContain("۶ موقعیت دیگر");
     expect(await count("SELECT COUNT(*) AS n FROM queue")).toBe(0);
     expect(await count("SELECT COUNT(*) AS n FROM sent_log")).toBe(24);
   });
@@ -344,8 +344,10 @@ describe("sendDigests", () => {
 
   it("drops expired postings without sending them", async () => {
     await addUser(15, profile({ minDaysToDeadline: 0 }), "instant");
-    await queueFor(15, 1, { deadline: "2026-12-16" });
-    const later = new Date("2026-12-20T06:00:00Z");
+    // ingest matches against the real clock, so the deadline must be ahead of it
+    const tomorrow = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+    await queueFor(15, 1, { deadline: tomorrow });
+    const later = new Date(Date.now() + 3 * 86_400_000);
     const r = await sendDigests(env.DB, async () => {}, later);
     expect(r.messages).toBe(0);
     expect(await count("SELECT COUNT(*) AS n FROM queue")).toBe(0);

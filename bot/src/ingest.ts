@@ -2,13 +2,13 @@
 // Authorization: Bearer <INGEST_SECRET>
 //
 // Body: { "postings": Posting[] (max 100), "health"?: SourceHealth[] }
-// Reply: { received, valid, inserted, queued }
+// Reply: { received, valid, inserted, updated, queued }
 //
 // Each step is one SQL statement over a JSON array (json_each), so a request uses
 // a handful of D1 queries whatever the batch size.
 import type { Profile } from "./db";
 import type { Env } from "./env";
-import { type Posting, matches } from "./match";
+import { DETAIL_KEYS, type Details, type Posting, matches } from "./match";
 import { newlyFailing, notifyAdmins } from "./admin";
 import { bearerMatches } from "./auth";
 import { fa } from "./i18n/fa";
@@ -16,6 +16,7 @@ import { fa } from "./i18n/fa";
 export const MAX_POSTINGS_PER_REQUEST = 100;
 const MAX_BODY_BYTES = 1_000_000;
 const MAX_DESCRIPTION = 1000;
+const MAX_DETAIL = 900;
 
 export interface SourceHealth {
   source_id: string;
@@ -44,9 +45,10 @@ export async function handleIngest(request: Request, env: Env, today = todayUtc(
   const health = Array.isArray(body.health) ? body.health.map(toHealth).filter((h) => h !== null) : [];
 
   let inserted = 0;
+  let updated = 0;
   let queued = 0;
   if (postings.length) {
-    inserted = await insertPostings(env.DB, postings);
+    ({ inserted, updated } = await upsertPostings(env.DB, postings));
     // Not just the new inserts: also any earlier insert whose matching never
     // finished (e.g. the previous attempt crashed and the collector retried).
     const unmatched = await unmatchedPostings(env.DB, postings);
@@ -60,28 +62,51 @@ export async function handleIngest(request: Request, env: Env, today = todayUtc(
     }
   }
 
-  return json({ received: incoming.length, valid: postings.length, inserted, queued });
+  return json({ received: incoming.length, valid: postings.length, inserted, updated, queued });
 }
 
-/** Inserts postings, skipping ones already stored; returns how many were new. */
+/** Inserts postings; returns how many were new (see upsertPostings). */
 export async function insertPostings(db: D1Database, postings: Posting[]): Promise<number> {
+  return (await upsertPostings(db, postings)).inserted;
+}
+
+/**
+ * Inserts new postings and refreshes ones already stored under the same
+ * (source_id, external_id). A clash on fingerprint alone (another source's copy)
+ * is skipped. Refreshed rows keep matched_at, so they are not matched again.
+ */
+export async function upsertPostings(
+  db: D1Database,
+  postings: Posting[],
+): Promise<{ inserted: number; updated: number }> {
+  const before = await db.prepare("SELECT COALESCE(MAX(id), 0) AS m FROM postings").first<{ m: number }>();
   const { results } = await db
     .prepare(
       `INSERT INTO postings (source_id, external_id, url, title, institution, country, countries, city,
-         level, fields, keywords, funded, deadline, posted_at, description, fingerprint)
+         level, fields, keywords, funded, deadline, posted_at, description, fingerprint, details)
        SELECT j.value->>'$.source_id', j.value->>'$.external_id', j.value->>'$.url',
               j.value->>'$.title', j.value->>'$.institution', j.value->>'$.country',
               j.value->'$.countries',
               j.value->>'$.city', j.value->'$.level', j.value->'$.fields', j.value->'$.keywords',
               j.value->>'$.funded', j.value->>'$.deadline', j.value->>'$.posted_at',
-              j.value->>'$.description', j.value->>'$.fingerprint'
+              j.value->>'$.description', j.value->>'$.fingerprint',
+              COALESCE(j.value->'$.details', '{}')
        FROM json_each(?1) AS j WHERE true
+       ON CONFLICT (source_id, external_id) DO UPDATE SET
+         url = excluded.url,
+         title = excluded.title,
+         description = excluded.description,
+         details = excluded.details,
+         deadline = COALESCE(excluded.deadline, postings.deadline),
+         funded = COALESCE(excluded.funded, postings.funded)
        ON CONFLICT DO NOTHING
-       RETURNING id, fingerprint`,
+       RETURNING id`,
     )
     .bind(JSON.stringify(postings))
-    .all<{ id: number; fingerprint: string }>();
-  return results.length;
+    .all<{ id: number }>();
+  const floor = before?.m ?? 0;
+  const inserted = results.filter((r) => r.id > floor).length;
+  return { inserted, updated: results.length - inserted };
 }
 
 /** Postings from this batch that are stored but not yet matched, with their ids. */
@@ -199,6 +224,20 @@ const strList = (v: unknown): string[] =>
 const isoDate = (v: unknown): string | null =>
   typeof v === "string" && /^\d{4}-\d{2}-\d{2}/.test(v) ? v.slice(0, 10) : null;
 
+/** Keeps the known detail keys whose values are non-empty strings; never throws. */
+export function toDetails(v: unknown): Details {
+  const out: Details = {};
+  if (typeof v !== "object" || v === null || Array.isArray(v)) return out;
+  const o = v as Record<string, unknown>;
+  for (const key of DETAIL_KEYS) {
+    const val = o[key];
+    if (typeof val !== "string" || !val.trim()) continue;
+    const t = val.trim();
+    out[key] = t.length > MAX_DETAIL ? `${t.slice(0, MAX_DETAIL - 1)}…` : t;
+  }
+  return out;
+}
+
 /** Returns a clean Posting, or null if required fields are missing or unsafe. */
 export function toPosting(v: unknown): Posting | null {
   if (typeof v !== "object" || v === null) return null;
@@ -235,6 +274,7 @@ export function toPosting(v: unknown): Posting | null {
     posted_at: typeof o.posted_at === "string" ? o.posted_at.slice(0, 40) : null,
     description: typeof o.description === "string" ? o.description.slice(0, MAX_DESCRIPTION) : "",
     fingerprint,
+    details: toDetails(o.details),
   };
 }
 

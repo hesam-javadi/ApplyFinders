@@ -30,7 +30,7 @@ class SourceResult:
     source_id: str
     new: int = 0
     duplicates: int = 0
-    skipped: int = 0  # no academic level found (admin, finance, estates jobs...)
+    skipped: int = 0  # no academic level (admin, finance jobs...), closed, or not open to our users
     error: str | None = None
 
 
@@ -40,8 +40,11 @@ def load_sources(path: Path) -> list[SourceConfig]:
 
 
 def collect(
-    sources: list[SourceConfig], fetcher, store: SeenStore, max_pages: int | None = None
+    sources: list[SourceConfig], fetcher, store: SeenStore, max_pages: int | None = None,
+    refresh: set[str] | None = None,
 ) -> tuple[list[Posting], list[SourceResult]]:
+    """refresh: source ids whose items are all re-read and re-sent, even ones seen
+    before (the bot updates the postings it already has, e.g. with new details)."""
     postings: list[Posting] = []
     results: list[SourceResult] = []
     for source in sources:
@@ -56,13 +59,14 @@ def collect(
         adapter = adapter_cls(source, fetcher)
         batch: list[Posting] = []
         try:
-            for raw in adapter.fetch(lambda ext_id, sid=source.id: store.known(sid, ext_id)):
+            again = source.id in (refresh or set())
+            for raw in adapter.fetch(lambda ext_id, sid=source.id: not again and store.known(sid, ext_id)):
                 batch.append(process(raw, source))
         except Exception as e:  # one broken source must not stop the others
             result.error = f"{type(e).__name__}: {e}"
         # Keep what was parsed before an error: those items are valid.
         for p in batch:
-            if not p.level:
+            if not p.level or p.hints.get("drop"):
                 result.skipped += 1
             elif store.is_duplicate(p) or any(q.fingerprint == p.fingerprint for q in postings):
                 result.duplicates += 1
@@ -81,6 +85,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--max-pages", type=int, help="override max_pages for paginated sources")
     ap.add_argument("--dry-run", action="store_true", help="don't remember what was seen")
     ap.add_argument("--out", type=Path, help="write JSON lines here instead of stdout")
+    ap.add_argument("--refresh", nargs="*", default=[],
+                    help="source ids to re-read completely; postings already sent are\n"
+                         "sent again so the bot can update them (new details, deadlines)")
     ap.add_argument("--delay", type=float, default=2.0, help="seconds between requests per host")
     ap.add_argument("--ingest", action="store_true",
                     help="send new postings to the bot (needs INGEST_URL and INGEST_SECRET env vars);\n"
@@ -104,7 +111,7 @@ def main(argv: list[str] | None = None) -> int:
     exit_code = 0
     try:
         with Fetcher(delay_seconds=args.delay) as fetcher:
-            postings, results = collect(sources, fetcher, store, args.max_pages)
+            postings, results = collect(sources, fetcher, store, args.max_pages, set(args.refresh))
 
         if args.ingest:
             health = [{"source_id": r.source_id, "items": r.new, "error": r.error} for r in results]

@@ -131,4 +131,7 @@ def test_curated_requires_core_fields():
 
 def test_shipped_curated_file_is_valid():
     from applyfinders.adapters.curated import DEFAULT_FILE
-    assert list(load_curated(DEFAULT_FILE.read_text(encoding="utf-8"), "curated")) == []
+    entries = list(load_curated(DEFAULT_FILE.read_text(encoding="utf-8"), "curated"))
+    assert len(entries) >= 30
+    assert all(p.url.startswith("https://") and p.level and p.countries for p in entries)
+    assert len({p.url for p in entries}) == len(entries)  # no duplicates

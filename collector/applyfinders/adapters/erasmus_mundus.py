@@ -10,20 +10,24 @@ Programmes outside the RSS get countries=["EU"] ("several European countries").
 The catalogue's country filter only works in the browser, and the Erasmus+
 project pages refuse bots, so there is no other source for their countries.
 
-Programmes have no single deadline (each consortium sets its own, usually
-October-February), so postings carry none; the bot says "see the ad page".
+Each consortium sets its own deadline (usually October-February) on its own
+website, so each new programme's site is read once (plus up to two same-site
+pages about admission / scholarships) for the next deadline, scholarship terms,
+requirements and how to apply. Sites that refuse bots keep only the basics.
 """
 
 from __future__ import annotations
 
 import hashlib
 import re
+from datetime import date
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 
 import feedparser
 from selectolax.lexbor import LexborHTMLParser as HTMLParser
 
+from .. import details as detail_parser
 from ..institutions import RorResolver
 from ..models import Posting
 from ..text import squash
@@ -33,6 +37,11 @@ CATALOGUE = "https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogu
 RSS = "https://www.eacea.ec.europa.eu/node/253/rss_en"
 _PROJECT_ID = re.compile(r"/projects/search/details/(\d+)")
 _CODE_SUFFIX = re.compile(r"\s*\([A-Z]{2,6}\)\s*$")  # "Psycology (PSY)" -> "Psycology"
+EM_FUNDING = (
+    "Erasmus Mundus Joint Master scholarships (EU-funded, for the best-ranked applicants) cover "
+    "the participation costs (tuition), travel and installation, and a monthly allowance "
+    "(EUR 1,400 in the 2021-2027 programme) for the whole programme."
+)
 
 
 @dataclass
@@ -53,9 +62,10 @@ class Programme:
 
 @register("erasmus_mundus")
 class ErasmusMundusAdapter(Adapter):
-    def __init__(self, source, fetcher, resolver: RorResolver | None = None):
+    def __init__(self, source, fetcher, resolver: RorResolver | None = None, today: date | None = None):
         super().__init__(source, fetcher)
         self.resolver = resolver or RorResolver(fetcher)
+        self.today = today or date.today()
 
     def fetch(self, known: Callable[[str], bool]) -> Iterator[Posting]:
         details = {p.url: p for p in parse_rss(self.fetcher.get_text(RSS))}
@@ -82,11 +92,19 @@ class ErasmusMundusAdapter(Adapter):
             parts.append(f"Duration: {prog.duration}.")
         if prog.universities:
             parts.append("Partner universities: " + "; ".join(u.title() for u in prog.universities) + ".")
+        details: dict[str, str] = {}
+        deadline = None
+        if self.source.params.get("read_sites", True):
+            follow = int(self.source.params.get("follow_links", 2))
+            details, deadline = detail_parser.read_site(self.fetcher, prog.url, self.today, follow)
+        details = detail_parser.merge(details, {"funding": EM_FUNDING, "duration": prog.duration or ""})
         return Posting(
             source_id=self.source.id,
             external_id=prog.external_id,
             url=prog.url,
             title=prog.title,
+            deadline=deadline,
+            details=details,
             institution="Erasmus Mundus consortium",
             countries=countries,
             level=["masters", "scholarship"],

@@ -363,7 +363,7 @@ Each phase ends with something working.
   - `curated` adapter for hand-checked yearly rounds (the list starts empty).
   - Admin `/sources`, and an alert after 3 consecutive failures of a source.
   - GitHub Actions moved to Node 24 versions.
-  - Not done, on purpose: DAAD (undocumented browser API; check its terms first) and single-programme pages (better as checked `curated.yaml` entries).
+  - Rejected Master's sources: MastersPortal, ScholarshipPortal, FindAMasters (403 to bots), Study.eu search (robots.txt), universityadmissions.se search (robots.txt), Opintopolku search (robots.txt), scholarship-positions.com (redirects away), Opportunity Desk (no full text in the feed).
 
 ### Phase 5 — Polish & growth
 - `/latest`, `/saved`, "Not relevant" feedback, deadline reminders for saved postings (7 days and 1 day before).
@@ -374,6 +374,13 @@ Each phase ends with something working.
 - **Status (2026-12-16): done**, except the two optional items.
   - Built: 💾/👎 buttons under every digest item; `/saved` with 🗑 and deadline reminders 7 days and 1 day ahead; `/latest`; `/suggest` stored and forwarded to admins; the `curated` adapter for yearly admission rounds.
   - Skipped on purpose: an English UI (the bot is Persian by decision) and LLM classification (it would need an API key or account; the rule-based classifier stays free).
+
+### Phase 6 — More Master's sources and details for applicants
+- **Status (2026-12-17): built.**
+  - New sources: DAAD International Programmes (~1,800 German Master's programmes with application periods), Scholars4Dev (scholarships, filtered by eligible nationality group), and 35 official scholarship/admission pages in `curated.yaml`, watched for their next deadline.
+  - Erasmus Mundus and Study in Sweden now read each programme's own site for its deadline and details; the 200 + 32 postings already stored are back-filled with one `refresh` run of the Collect workflow.
+  - Every posting carries `details` (funding, tuition, requirements, language, eligibility, how to apply, start, duration, deadline note). Digests show the amount or tuition and a deadline note; the new ℹ️ button shows all details. `/ingest` now updates postings it already has instead of ignoring them.
+  - Fields made specific: 43 new sub-fields split off broad ones (e.g. "art, architecture and design" → architecture, industrial/product design, graphic design, fashion/interior, music, film/theatre, art history, fine arts). Old codes stay valid with a narrower meaning; migration 0006 gives profiles that had an old code the codes split off from it.
 
 ---
 

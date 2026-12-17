@@ -84,5 +84,6 @@ def parse_job_page(html: str, url: str, job_id: str, source_id: str) -> Posting 
         deadline=s["deadline"],
         posted_at=s["posted_at"],
         description=s["description"],
+        details=s["details"],
         hints={"salary": s["salary"]},
     )

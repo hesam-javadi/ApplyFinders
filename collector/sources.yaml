@@ -5,7 +5,7 @@
 # Fields:
 #   id        unique, stable (it is part of every posting's key)
 #   adapter   one of: rss, varbi, euraxess, jobsacuk, sitemap_jobposting,
-#             erasmus_mundus, studyinsweden, curated
+#             erasmus_mundus, studyinsweden, curated, daad, scholars4dev
 #   params    adapter-specific settings
 #   defaults  used when an item doesn't say (country, institution, city, language, level, funded)
 #   enabled   false to skip without deleting
@@ -25,7 +25,8 @@
 #   - ScholarshipDB: TLS certificate chain fails verification
 #   - Erasmus+ project pages: 403 (so Erasmus Mundus countries come from ROR instead)
 #   - DAAD scholarship database: results load in the browser from an undocumented
-#     API; check DAAD's terms before using it
+#     API; check DAAD's terms before using it (the International Programmes
+#     database is used below: www2.daad.de has no robots.txt)
 #   - Study in NL / Study in Denmark / Campus France scholarship finders: URLs 404
 # Candidates: AcademicTransfer (NL, allowed, Nuxt app with JSON data),
 # AcademicJobsOnline (has an RSS link that returned 404), more Varbi universities,
@@ -46,9 +47,27 @@ sources:
     adapter: studyinsweden
     params: { applicant_country: IR }
 
-  # Hand-maintained yearly rounds (see curated.yaml; empty until you add entries).
+  # Official scholarship pages, watched: sent when the page shows a deadline
+  # still ahead (see curated.yaml).
   - id: curated
     adapter: curated
+
+  # Germany: ~1,800 international Master's programmes with application periods,
+  # tuition, costs, requirements. Each programme's page is read once per round;
+  # max_details pages per run, so the first pass takes a few days.
+  - id: daad
+    adapter: daad
+    params: { max_details: 60 }
+
+  # International scholarships blog with structured posts (deadline, value,
+  # eligibility, how to apply). Posts only for other regions' citizens and
+  # closed or undergraduate-only posts are skipped.
+  - id: scholars4dev
+    adapter: scholars4dev
+    params:
+      max_pages: 3
+      eligible_groups: [Any Country, Any developing country, Developing Countries,
+                        International Students, Asians, Middle Easterners]
 
   # --- Aggregators ----------------------------------------------------------
   # Madgex job boards: newest job pages from the job sitemap, read via their

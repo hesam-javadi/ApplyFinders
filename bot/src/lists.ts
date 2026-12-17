@@ -6,7 +6,7 @@ import { fa, faNum } from "./i18n/fa";
 
 export type SaveResult = "saved" | "already" | "gone";
 
-const ITEM_COLUMNS = "p.id, p.url, p.title, p.institution, p.country, p.countries, p.level, p.funded, p.deadline";
+const ITEM_COLUMNS = "p.id, p.url, p.title, p.institution, p.country, p.countries, p.level, p.funded, p.deadline, p.details";
 
 export async function savePosting(db: D1Database, chatId: number, postingId: number): Promise<SaveResult> {
   const exists = await db.prepare("SELECT 1 FROM postings WHERE id = ?").bind(postingId).first();
@@ -71,7 +71,10 @@ export function savedScreen(
     text: [fa.lists.savedTitle(total), ...items.map((it, i) => formatItem(it, i + 1, today)), fa.lists.savedFooter + more].join(
       "\n\n",
     ),
-    keyboard: itemButtons(items, 1, [{ label: "🗑", prefix: "us" }]),
+    keyboard: itemButtons(items, 1, [
+      { label: "🗑", prefix: "us" },
+      { label: "ℹ️", prefix: "dt" },
+    ]),
   };
 }
 

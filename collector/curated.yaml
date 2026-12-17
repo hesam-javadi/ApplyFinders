@@ -1,13 +1,21 @@
 # Hand-maintained programmes and scholarships (adapter: curated).
 #
 # Use this for application rounds no site publishes in a machine-readable way.
-# Check every entry on the official page before adding it: users see these
-# deadlines as-is. When the next round opens, update `deadline` and users are
-# notified again.
+#
+# Without `deadline` an entry is WATCHED: every run reads its official page (plus
+# one same-site admission/scholarship page) and sends it when the page shows a
+# deadline still ahead, with the details found there; a new round is sent again.
+# With `deadline` it is sent as written: check it on the official page first,
+# users see it as-is.
+#
+# URLs below were checked on 2026-12-17. A page that moves just stops matching:
+# fix its URL here. Left out because the first upcoming date on their pages is
+# not the non-EU deadline: NTNU, University of Oslo, RWTH Aachen, Sciences Po
+# Emile Boutmy (undergraduate dates come first).
 #
 # Fields: title, url, level (required); institution, countries (ISO codes),
 # fields (taxonomy codes, or [all]), funded (true/false), deadline (YYYY-MM-DD),
-# description.
+# description, details ({funding, requirements, how_to_apply, ...}).
 #
 # Example (shape only; not a real, checked deadline):
 #
@@ -22,4 +30,245 @@
 #     deadline: 2027-12-15
 #     description: Covers tuition and living costs for the whole Master's.
 
-entries: []
+entries:
+- title: ETH Zurich Excellence Scholarship & Opportunity Programme (ESOP)
+  url: https://ethz.ch/students/en/studies/financial/scholarships/excellencescholarship.html
+  institution: ETH Zurich
+  countries: [CH]
+  level: [masters, scholarship]
+  fields: [all]
+  funded: true
+- title: EPFL Master's Excellence Fellowships
+  url: https://www.epfl.ch/education/master/master-excellence-fellowships/
+  institution: EPFL
+  countries: [CH]
+  level: [masters, scholarship]
+  fields: [all]
+  funded: true
+- title: University of Geneva Excellence Master Fellowships (Faculty of Science)
+  url: https://www.unige.ch/sciences/en/enseignements/formations/masters/excellencemasterfellowships/
+  institution: University of Geneva
+  countries: [CH]
+  level: [masters, scholarship]
+  fields: [all]
+  funded: true
+- title: NL Scholarship (formerly Holland Scholarship)
+  url: https://www.studyinnl.org/finances/holland-scholarship
+  institution: Dutch Ministry of Education and Dutch universities
+  countries: [NL]
+  level: [masters, scholarship]
+  fields: [all]
+- title: Leiden University Excellence Scholarship (LExS)
+  url: https://www.universiteitleiden.nl/en/scholarships/sea/leiden-university-excellence-scholarship-lexs
+  institution: Leiden University
+  countries: [NL]
+  level: [masters, scholarship]
+  fields: [all]
+  funded: true
+- title: Amsterdam Merit Scholarship (Master's)
+  url: https://www.uva.nl/en/education/fees-and-funding/masters-scholarships-and-loans/amsterdam-merit-scholarship
+  institution: University of Amsterdam
+  countries: [NL]
+  level: [masters, scholarship]
+  fields: [all]
+  funded: true
+- title: University of Twente Scholarship (UTS)
+  url: https://www.utwente.nl/en/education/scholarship-finder/university-of-twente-scholarship/
+  institution: University of Twente
+  countries: [NL]
+  level: [masters, scholarship]
+  fields: [all]
+  funded: true
+- title: Radboud Scholarship Programme
+  url: https://www.ru.nl/en/education/scholarships/radboud-scholarship-programme
+  institution: Radboud University
+  countries: [NL]
+  level: [masters, scholarship]
+  fields: [all]
+  funded: true
+- title: Eric Bleumink Fund
+  url: https://www.rug.nl/education/scholarships/eric-bleumink-fund
+  institution: University of Groningen
+  countries: [NL]
+  level: [masters, scholarship]
+  fields: [all]
+  funded: true
+- title: Maastricht University NL-High Potential Scholarship
+  url: https://www.maastrichtuniversity.nl/maastricht-university-nl-high-potential-scholarship
+  institution: Maastricht University
+  countries: [NL]
+  level: [masters, scholarship]
+  fields: [all]
+  funded: true
+- title: TU Delft Master's scholarships (incl. Justus & Louise van Effen)
+  url: https://www.tudelft.nl/en/education/study-programme-orientation/practical-matters/scholarships
+  institution: Delft University of Technology
+  countries: [NL]
+  level: [masters, scholarship]
+  fields: [all]
+  funded: true
+- title: KTH Scholarships (Master's)
+  url: https://www.kth.se/en/studies/master/admissions/scholarships
+  institution: KTH Royal Institute of Technology
+  countries: [SE]
+  level: [masters, scholarship]
+  fields: [all]
+  funded: true
+- title: Lund University Global Scholarship
+  url: https://www.lunduniversity.lu.se/study/admission-degree-studies/scholarships-and-awards/lund-university-global-scholarship
+  institution: Lund University
+  countries: [SE]
+  level: [masters, scholarship]
+  fields: [all]
+  funded: true
+- title: Uppsala University Master's scholarships
+  url: https://www.uu.se/en/study/masters-studies/scholarships
+  institution: Uppsala University
+  countries: [SE]
+  level: [masters, scholarship]
+  fields: [all]
+  funded: true
+- title: Chalmers scholarships for fee-paying students
+  url: https://www.chalmers.se/en/education/application-and-admission/scholarships-for-fee-paying-students/
+  institution: Chalmers University of Technology
+  countries: [SE]
+  level: [masters, scholarship]
+  fields: [all]
+  funded: true
+- title: Aalto University Master's scholarships
+  url: https://www.aalto.fi/en/admission-services/scholarships-and-tuition-fees
+  institution: Aalto University
+  countries: [FI]
+  level: [masters, scholarship]
+  fields: [all]
+  funded: true
+- title: University of Helsinki scholarship programme
+  url: https://www.helsinki.fi/en/admissions-and-education/apply-bachelors-and-masters-programmes/tuition-fees-and-scholarship-programme
+  institution: University of Helsinki
+  countries: [FI]
+  level: [masters, scholarship]
+  fields: [all]
+  funded: true
+- title: Tampere University scholarships
+  url: https://www.tuni.fi/en/tau/financial-matters/tuition-fees-and-scholarships
+  institution: Tampere University
+  countries: [FI]
+  level: [masters, scholarship]
+  fields: [all]
+  funded: true
+- title: Finland Scholarship
+  url: https://www.studyinfinland.fi/scholarships/finland-scholarship
+  institution: Finnish National Agency for Education
+  countries: [FI]
+  level: [masters, scholarship]
+  fields: [all]
+  funded: true
+- title: DTU tuition fee waivers (Master's)
+  url: https://www.dtu.dk/english/education/graduate/application-and-admission/fees-and-funding/tuition-fee-waivers
+  institution: Technical University of Denmark
+  countries: [DK]
+  level: [masters, scholarship]
+  fields: [all]
+  funded: true
+- title: 'University of Copenhagen Master''s: tuition fees and scholarships'
+  url: https://studies.ku.dk/masters/tuition-fees-and-scholarships/
+  institution: University of Copenhagen
+  countries: [DK]
+  level: [masters, scholarship]
+  fields: [all]
+- title: University of Southern Denmark scholarships
+  url: https://www.sdu.dk/en/uddannelse/fees_and_funding/scholarships
+  institution: University of Southern Denmark
+  countries: [DK]
+  level: [masters, scholarship]
+  fields: [all]
+- title: Heinrich Böll Foundation scholarships
+  url: https://www.boell.de/en/scholarships
+  institution: Heinrich Böll Foundation
+  countries: [DE]
+  level: [masters, scholarship]
+  fields: [all]
+  funded: true
+- title: 'DAAD EPOS: development-related postgraduate courses'
+  url: https://www.daad.de/en/information-services-for-higher-education-institutions/further-information-on-daad-programmes/epos/
+  institution: DAAD
+  countries: [DE]
+  level: [masters, scholarship]
+  fields: [all]
+  funded: true
+- title: TUM scholarships and tuition waivers
+  url: https://www.tum.de/en/studies/fees/tuition/scholarships-and-waivers
+  institution: Technical University of Munich
+  countries: [DE]
+  level: [masters, scholarship]
+  fields: [all]
+- title: Eiffel Excellence Scholarship
+  url: https://www.campusfrance.org/en/eiffel-scholarship-program-of-excellence
+  institution: Campus France / French Ministry for Europe and Foreign Affairs
+  countries: [FR]
+  level: [masters, scholarship]
+  fields: [all]
+  funded: true
+- title: Université Paris-Saclay International Master's Scholarships
+  url: https://www.universite-paris-saclay.fr/en/admission/bourses-et-aides-financieres/international-masters-scholarships-program
+  institution: Université Paris-Saclay
+  countries: [FR]
+  level: [masters, scholarship]
+  fields: [all]
+  funded: true
+- title: Ecole Polytechnique MSc&T scholarships
+  url: https://programmes.polytechnique.edu/en/master/admissions-msct/scholarships-and-financial-aid
+  institution: École Polytechnique
+  countries: [FR]
+  level: [masters, scholarship]
+  fields: [all]
+  funded: true
+- title: KU Leuven Science@Leuven Scholarship
+  url: https://www.kuleuven.be/scholarships/year/2027-2028/science-leuven-scholarship
+  institution: KU Leuven
+  countries: [BE]
+  level: [masters, scholarship]
+  fields: [all]
+  funded: true
+- title: Politecnico di Milano scholarships
+  url: https://www.polimi.it/en/prospective-students/how-much-does-it-cost/scholarships
+  institution: Politecnico di Milano
+  countries: [IT]
+  level: [masters, scholarship]
+  fields: [all]
+  funded: true
+- title: Bocconi Graduate Merit Awards
+  url: https://www.unibocconi.it/en/current-students/funding/bocconi-graduate-merit-awards
+  institution: Bocconi University
+  countries: [IT]
+  level: [masters, scholarship]
+  fields: [all]
+  funded: true
+- title: Chevening Scholarships
+  url: https://www.chevening.org/scholarships/
+  institution: UK Government (FCDO)
+  countries: [GB]
+  level: [masters, scholarship]
+  fields: [all]
+  funded: true
+- title: Stipendium Hungaricum
+  url: https://stipendiumhungaricum.hu/apply/
+  institution: Tempus Public Foundation (Hungary)
+  countries: [HU]
+  level: [masters, scholarship]
+  fields: [all]
+  funded: true
+- title: Türkiye Bursları
+  url: https://www.turkiyeburslari.gov.tr/
+  institution: Türkiye Scholarships
+  countries: [TR]
+  level: [masters, scholarship]
+  fields: [all]
+  funded: true
+- title: Global Korea Scholarship (graduate)
+  url: https://www.studyinkorea.go.kr/en/plan/scholarship.do
+  institution: NIIED (Korea)
+  countries: [KR]
+  level: [masters, scholarship]
+  fields: [all]
+  funded: true

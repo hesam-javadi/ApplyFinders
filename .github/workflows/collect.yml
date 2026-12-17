@@ -15,6 +15,11 @@ on:
   schedule:
     - cron: "17 */4 * * *"
   workflow_dispatch:
+    inputs:
+      refresh:
+        description: "Source ids to re-read completely and re-send (space-separated), e.g. erasmus-mundus studyinsweden. The bot updates postings it already has; nobody is notified twice."
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -26,7 +31,7 @@ concurrency:
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 120  # a refresh of erasmus-mundus reads ~600 programme pages
     defaults:
       run:
         working-directory: collector
@@ -36,7 +41,8 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.2  # setup-uv has no floating major tags after v7
 
       # Remembers which postings were already sent. If the cache is ever lost,
-      # nothing is sent twice: the bot also ignores postings it already has.
+      # nothing is sent twice: the bot updates postings it already has instead
+      # of matching them again.
       - name: Restore seen-state
         uses: actions/cache/restore@v6
         with:
@@ -52,9 +58,14 @@ jobs:
           INGEST_URL: ${{ secrets.INGEST_URL }}
           INGEST_SECRET: ${{ secrets.INGEST_SECRET }}
           APPLYFINDERS_CONTACT_URL: ${{ github.server_url }}/${{ github.repository }}
+          REFRESH: ${{ inputs.refresh }}
         run: |
           if [ -n "$INGEST_URL" ] && [ -n "$INGEST_SECRET" ]; then
-            uv run python -m applyfinders.run --ingest
+            # REFRESH holds source ids (letters, digits, dashes) chosen by whoever runs the workflow
+            if [ -n "$REFRESH" ] && ! printf '%s' "$REFRESH" | grep -Eq '^[a-z0-9 -]+$'; then
+              echo "::error::refresh must be source ids separated by spaces"; exit 2
+            fi
+            uv run python -m applyfinders.run --ingest ${REFRESH:+--refresh $REFRESH}
           else
             echo "::warning::INGEST_URL / INGEST_SECRET not set: collecting without sending."
             uv run python -m applyfinders.run --dry-run > /dev/null

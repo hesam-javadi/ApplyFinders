@@ -2,10 +2,12 @@
 
 from . import (  # noqa: F401
     curated,
+    daad,
     erasmus_mundus,
     euraxess,
     jobsacuk,
     rss,
+    scholars4dev,
     sitemap_jobposting,
     studyinsweden,
     varbi,

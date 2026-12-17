@@ -7,6 +7,8 @@ import { LEVEL_CODES, type Level } from "./data/levels";
 import { type DigestMode, type Profile, type Step, Store, type User } from "./db";
 import type { Env } from "./env";
 import { adminIds, feedbackStats, notifyAdmins, saveSuggestion, sourcesReport } from "./admin";
+import { buildDetails } from "./details";
+import type { DigestItem } from "./digest";
 import { fa } from "./i18n/fa";
 import { todayUtc } from "./ingest";
 import { latestItems, latestScreen, markNotRelevant, savePosting, savedItems, savedScreen, unsave } from "./lists";
@@ -114,6 +116,24 @@ export function createBot(env: Env, botInfo?: BotFullInfo): Bot {
     const chatId = ctx.chat?.id ?? ctx.from.id;
     const data = ctx.callbackQuery.data;
     const [action = "", arg = "", arg2 = ""] = data.split(":");
+
+    // ℹ️ full details of one posting, as a new message.
+    if (action === "dt") {
+      const id = Number(arg);
+      if (!Number.isInteger(id)) return void (await ctx.answerCallbackQuery());
+      await ctx.answerCallbackQuery();
+      const item = await env.DB
+        .prepare(
+          `SELECT id, url, title, institution, country, countries, level, funded, deadline, details
+           FROM postings WHERE id = ?`,
+        )
+        .bind(id)
+        .first<DigestItem>();
+      if (!item) return void (await ctx.reply(fa.lists.gone));
+      const m = buildDetails(item, todayUtc());
+      await ctx.reply(m.text, { ...HTML, reply_markup: m.keyboard, link_preview_options: NO_PREVIEW });
+      return;
+    }
 
     // Buttons under posting lists: 💾 save, 👎 not relevant, 🗑 remove from /saved.
     if (action === "sv" || action === "nr" || action === "us") {

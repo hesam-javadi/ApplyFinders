@@ -9,9 +9,9 @@ import { countryName } from "./data/countries";
 import { levelName } from "./data/levels";
 import type { DigestMode } from "./db";
 import { escapeAttr, escapeHtml, fa, faDeadline, faNum, flag, joinFa } from "./i18n/fa";
-import { EUROPE, type Posting, daysBetween } from "./match";
+import { DETAIL_KEYS, type Details, EUROPE, type Posting, daysBetween } from "./match";
 
-export const ITEMS_PER_MESSAGE = 8;
+export const ITEMS_PER_MESSAGE = 6; // keeps a message under Telegram's 4096 characters with the 💶 line
 export const MAX_ITEMS_PER_DIGEST = 24;
 export const MAX_MESSAGES_PER_RUN = 35;
 const DIGEST_HOUR_TEHRAN = 9;
@@ -20,7 +20,7 @@ export type SendFn = (chatId: number, html: string, keyboard?: InlineKeyboard) =
 
 export interface DigestMessage {
   text: string;
-  /** 💾 save / 👎 not relevant, one pair per item that has an id. */
+  /** 💾 save / 👎 not relevant / ℹ️ details, one row per item that has an id. */
   keyboard?: InlineKeyboard;
 }
 
@@ -47,6 +47,7 @@ interface QueuedRow {
   level: string;
   funded: number | null;
   deadline: string | null;
+  details: string;
 }
 
 export async function sendDigests(db: D1Database, send: SendFn, now = new Date()): Promise<RunResult> {
@@ -64,7 +65,7 @@ export async function sendDigests(db: D1Database, send: SendFn, now = new Date()
 
   const { results: rows } = await db
     .prepare(
-      `SELECT q.chat_id, p.id, p.url, p.title, p.institution, p.country, p.countries, p.level, p.funded, p.deadline
+      `SELECT q.chat_id, p.id, p.url, p.title, p.institution, p.country, p.countries, p.level, p.funded, p.deadline, p.details
        FROM queue q JOIN postings p ON p.id = q.posting_id
        WHERE q.chat_id IN (SELECT value FROM json_each(?1))
        ORDER BY q.chat_id, p.deadline IS NULL, p.deadline, p.id`,
@@ -178,6 +179,7 @@ export type DigestItem = Pick<QueuedRow, "url" | "title" | "institution" | "coun
   id?: number;
   level: string | string[];
   countries?: string | string[];
+  details?: string | Details;
 };
 
 const MAX_COUNTRIES_SHOWN = 3;
@@ -213,13 +215,14 @@ export function buildDigest(
   });
 }
 
-/** [💾 ۱][👎 ۱][💾 ۲][👎 ۲] per row; numbers match the items in the message. */
+/** [💾 ۱][👎 ۱][ℹ️ ۱] per row (two items per row when only two buttons); numbers match the message. */
 export function itemButtons(
   items: Pick<DigestItem, "id">[],
   first: number,
   actions: { label: string; prefix: string }[] = [
     { label: "💾", prefix: "sv" },
     { label: "👎", prefix: "nr" },
+    { label: "ℹ️", prefix: "dt" },
   ],
 ): InlineKeyboard | undefined {
   const kb = new InlineKeyboard();
@@ -228,7 +231,7 @@ export function itemButtons(
     if (item.id === undefined) return;
     any = true;
     for (const a of actions) kb.text(`${a.label} ${faNum(first + j)}`, `${a.prefix}:${item.id}`);
-    if (j % 2 === 1) kb.row();
+    if (actions.length > 2 || j % 2 === 1) kb.row();
   });
   return any ? kb : undefined;
 }
@@ -239,19 +242,44 @@ export function formatItem(item: DigestItem, n: number, today: string): string {
     item.institution ? `🏛 ${escapeHtml(cut(item.institution, 90))}` : "",
     formatCountries(item),
   ].filter(Boolean);
-  const funded =
-    item.funded === 1 ? fa.digest.funded : item.funded === 0 ? fa.digest.unfunded : fa.digest.fundingUnknown;
-  const deadline = item.deadline
-    ? fa.digest.deadline(faDeadline(item.deadline), daysBetween(today, item.deadline))
-    : fa.digest.noDeadline;
+  const details = parseDetails(item.details);
   return [
     `<b>${faNum(n)}.</b> <a href="${escapeAttr(item.url)}">${escapeHtml(cut(item.title, 160))}</a>`,
     ...(where.length ? [where.join(" · ")] : []),
-    `🎓 ${joinFa(levels.map(levelName))} · ${funded}`,
-    deadline,
+    `🎓 ${joinFa(levels.map(levelName))} · ${fundedText(item)}`,
+    ...(details.funding
+      ? [`💶 ${escapeHtml(cut(details.funding, 110))}`]
+      : details.tuition
+        ? [`${fa.digest.tuition}: ${escapeHtml(cut(details.tuition, 90))}`]
+        : []),
+    deadlineLine(item, details, today),
   ].join("\n");
 }
 
-const cut = (s: string, max: number) => (s.length > max ? `${s.slice(0, max - 1)}…` : s);
+export function fundedText(item: Pick<DigestItem, "funded">): string {
+  return item.funded === 1 ? fa.digest.funded : item.funded === 0 ? fa.digest.unfunded : fa.digest.fundingUnknown;
+}
+
+export function deadlineLine(item: Pick<DigestItem, "deadline">, details: Details, today: string): string {
+  if (item.deadline) return fa.digest.deadline(faDeadline(item.deadline), daysBetween(today, item.deadline));
+  if (details.deadline_note) return fa.digest.deadlineNote(escapeHtml(cut(details.deadline_note, 110)));
+  return fa.digest.noDeadline;
+}
+
+/** Detail keys with non-empty string values; {} for anything unreadable. */
+export function parseDetails(raw: string | Details | undefined | null): Details {
+  try {
+    const v: unknown = typeof raw === "string" ? JSON.parse(raw) : raw;
+    if (typeof v !== "object" || v === null || Array.isArray(v)) return {};
+    const o = v as Record<string, unknown>;
+    const out: Details = {};
+    for (const k of DETAIL_KEYS) if (typeof o[k] === "string" && o[k].trim()) out[k] = o[k];
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+export const cut = (s: string, max: number) => (s.length > max ? `${s.slice(0, max - 1)}…` : s);
 
 export type { Posting };

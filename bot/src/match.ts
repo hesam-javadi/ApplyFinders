@@ -5,6 +5,20 @@ import type { Profile } from "./db";
 /** In Posting.countries: "several European countries, not known which". */
 export const EUROPE = "EU";
 
+export const DETAIL_KEYS = [
+  "funding",
+  "tuition",
+  "requirements",
+  "language",
+  "eligibility",
+  "how_to_apply",
+  "start",
+  "duration",
+  "deadline_note",
+] as const;
+export type DetailKey = (typeof DETAIL_KEYS)[number];
+export type Details = Partial<Record<DetailKey, string>>;
+
 export interface Posting {
   id?: number;
   source_id: string;
@@ -24,6 +38,7 @@ export interface Posting {
   posted_at: string | null;
   description: string;
   fingerprint: string;
+  details?: Details;
 }
 
 export interface MatchContext {

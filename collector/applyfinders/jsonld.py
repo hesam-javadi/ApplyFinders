@@ -12,6 +12,7 @@ import re
 from datetime import date, datetime
 from typing import Any
 
+from . import details as detail_parser
 from .text import clean_html, squash
 
 _LD = re.compile(r'<script[^>]+type=["\']application/ld\+json["\'][^>]*>(.*?)</script>', re.S | re.I)
@@ -67,7 +68,16 @@ def summarize(job: dict[str, Any]) -> dict[str, Any]:
     elif isinstance(salary, (str, int, float)):
         salary_text = str(salary)
 
+    raw_description = job.get("description") or ""
+    details = detail_parser.useful(detail_parser.extract(raw_description)) if "<" in raw_description else {}
+    if salary_text and "funding" not in details:
+        details["funding"] = salary_text
+    for key, field_ in (("requirements", "qualifications"), ("requirements", "educationRequirements")):
+        value = job.get(field_)
+        if isinstance(value, str) and value.strip() and key not in details:
+            details[key] = detail_parser.cut(clean_html(value))
     return {
+        "details": details,
         "title": squash(job.get("title") or ""),
         "institution": squash(institution) or None,
         "countries": countries,

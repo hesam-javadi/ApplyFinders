@@ -32,8 +32,12 @@ class Posting:
     posted_at: datetime | None = None
     description: str = ""
     fingerprint: str = ""
+    # What an applicant needs beyond the basics, in the page's own language:
+    # keys from details.DETAIL_KEYS (funding, tuition, requirements, how_to_apply...).
+    details: dict[str, str] = field(default_factory=dict)
     # Source-provided hints the classifier can use (e.g. EURAXESS "R1" profile,
-    # the source's own discipline names). Not sent to the bot.
+    # the source's own discipline names). Not sent to the bot. hints["drop"] = True
+    # means "seen, but not worth sending" (closed, not open to this bot's users...).
     hints: dict[str, Any] = field(default_factory=dict)
 
     @property

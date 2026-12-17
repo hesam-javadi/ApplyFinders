@@ -12,8 +12,10 @@ from __future__ import annotations
 import html as htmllib
 import json
 import re
+from datetime import date
 from collections.abc import Callable, Iterator
 
+from .. import details as detail_parser
 from ..models import Posting
 from ..text import squash
 from .base import Adapter, register
@@ -30,9 +32,15 @@ EU_MEMBERS = {
 class StudyInSwedenAdapter(Adapter):
     def fetch(self, known: Callable[[str], bool]) -> Iterator[Posting]:
         applicant = (self.source.params.get("applicant_country") or "").upper() or None
+        today = date.today()
+        follow = int(self.source.params.get("follow_links", 1))
         for p in parse(self.fetcher.get_text(URL), self.source.id, applicant):
-            if not known(p.external_id):
-                yield p
+            if known(p.external_id):
+                continue
+            if self.source.params.get("read_sites", True):
+                found, p.deadline = detail_parser.read_site(self.fetcher, p.url, today, follow)
+                p.details = detail_parser.merge(found, p.details)
+            yield p
 
 
 def parse(page: str, source_id: str, applicant: str | None) -> Iterator[Posting]:
@@ -69,6 +77,7 @@ def parse(page: str, source_id: str, applicant: str | None) -> Iterator[Posting]
             fields=["all"],  # stays "all" unless the title names a field
             funded=True,
             description=description,
+            details={"eligibility": ", ".join(allowed[:30]) if allowed else "All nationalities"},
         )
 
 
