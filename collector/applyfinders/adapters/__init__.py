@@ -11,6 +11,7 @@ from . import (  # noqa: F401
     sitemap_jobposting,
     studyinsweden,
     varbi,
+    wp_scholarships,
 )
 from .base import ADAPTERS, Adapter, SourceConfig
 

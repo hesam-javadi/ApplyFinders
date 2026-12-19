@@ -5,7 +5,8 @@
 # Fields:
 #   id        unique, stable (it is part of every posting's key)
 #   adapter   one of: rss, varbi, euraxess, jobsacuk, sitemap_jobposting,
-#             erasmus_mundus, studyinsweden, curated, daad, scholars4dev
+#             erasmus_mundus, studyinsweden, curated, daad, scholars4dev,
+#             wp_scholarships
 #   params    adapter-specific settings
 #   defaults  used when an item doesn't say (country, institution, city, language, level, funded)
 #   enabled   false to skip without deleting
@@ -72,6 +73,32 @@ sources:
       eligible_groups: [Any Country, Any developing country, Developing Countries,
                         International Students, Asians, Middle Easterners]
 
+  # Scholarship blogs (WordPress). Their category feeds tag each post with the
+  # level and the applicant regions: Master's/PhD posts open to Asia or the Middle
+  # East (or naming no region) are kept. Checked 2026-12-19: robots.txt allows
+  # the feeds. Not usable: scholarship-positions.com, afterschoolafrica.com
+  # (robots.txt), scholarshiptab.com (403).
+  - id: opportunitydesk
+    adapter: wp_scholarships
+    params:
+      feed: https://opportunitydesk.org/category/fellowships-and-scholarships/feed/
+      max_pages: 2
+      levels: {"Masters/Postgraduate": masters, "PhD/Postdoctoral": phd}
+      regions: [Africa, America, Asia, Australia and Oceania, Europe]
+      eligible_regions: [Asia]
+      skip_titles: ["opportunities currently open", "closing soon", "summer school", "commonwealth"]
+
+  - id: opportunitiesforyouth
+    adapter: wp_scholarships
+    params:
+      feed: https://opportunitiesforyouth.org/category/scholarships/feed/
+      max_pages: 2
+      levels: {Master: masters, PhD: phd}
+      regions: [Africa, America, Asia, Australia and Oceania, Europe,
+                Latin America and the Caribbean, Middle East and North Africa, South America]
+      eligible_regions: [Asia, Middle East and North Africa]
+      skip_titles: ["summer school", "commonwealth"]
+
   # --- Aggregators ----------------------------------------------------------
   # Madgex job boards: newest job pages from the job sitemap, read via their
   # schema.org JobPosting data (exact deadline and country). max_new caps the
@@ -122,6 +149,18 @@ sources:
     adapter: jobsacuk
     params: { max_pages: 3 }
     defaults: { country: GB }   # most listings are UK; location text overrides it
+
+  # The general listing above is mostly faculty and science posts, so arts,
+  # design and music studentships scroll past within hours. This reads that
+  # discipline's PhD listing on its own (duplicates are dropped by fingerprint).
+  - id: jobsacuk-arts
+    adapter: jobsacuk
+    params: { path: /search/creative-arts-and-design/phd, max_pages: 1 }   # ~20 posts in all
+    defaults:
+      country: GB
+      level: [phd]   # the listing is PhDs only
+      # Used when a post names no specific field (e.g. "AHRC studentships").
+      fields: [hum.arts, hum.design, hum.graphic, hum.music, hum.film, hum.fashion, hum.arch, hum.arthistory]
 
   - id: euraxess
     adapter: euraxess
