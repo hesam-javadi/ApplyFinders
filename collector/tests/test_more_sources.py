@@ -88,6 +88,20 @@ def test_sitemap_adapter_skips_a_failing_job_page(fixture_text):
     assert [p.external_id for p in items] == [u[0] for u in urls[1:3]]
 
 
+def test_jobposting_inside_webpage_main_entity():
+    html = (
+        '<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage",'
+        '"mainEntity":{"@type":"JobPosting","title":"PhD researcher in Law",'
+        '"validThrough":"2027-03-01T23:59:59+01:00",'
+        '"hiringOrganization":{"@type":"Organization","name":"University of Amsterdam"},'
+        '"jobLocation":{"@type":"Place","address":{"addressCountry":"NL","addressLocality":"Amsterdam"}}}}'
+        '</script>'
+    )
+    p = parse_job_page(html, "https://www.academictransfer.com/en/jobs/1/x/", "1", "academictransfer")
+    assert p and p.title == "PhD researcher in Law" and p.countries == ["NL"]
+    assert p.deadline == date(2027, 3, 1) and p.institution == "University of Amsterdam"
+
+
 def test_page_without_jobposting_is_skipped():
     assert parse_job_page("<html></html>", "https://x", "1", "s") is None
 

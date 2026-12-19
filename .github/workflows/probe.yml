@@ -23,5 +23,5 @@ jobs:
       - name: Coverage
         if: hashFiles('.github/probe/run_coverage') != ''
         run: |
-          uv run python -m applyfinders.run --dry-run --only science-careers chronicle-jobs academictransfer curated --out /tmp/out.jsonl || true
+          uv run python -m applyfinders.run --dry-run --only academictransfer --out /tmp/out.jsonl || true
           uv run python ../.github/probe/tally.py /tmp/out.jsonl
