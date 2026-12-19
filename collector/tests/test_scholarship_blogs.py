@@ -135,3 +135,15 @@ def test_scholars4dev_posts_are_open_to_all_fields_unless_named(fixture_text):
     posts = [process(p, SourceConfig("s4d", "scholars4dev")) for p in posts if p]
     assert all(p.fields for p in posts)  # never empty: "all" or the fields found
     assert any(p.fields == ["all"] for p in posts)
+
+
+def test_discipline_listing_fills_fields_when_post_names_none():
+    from applyfinders.models import Posting
+
+    src = SourceConfig("jobsacuk-arts", "jobsacuk", defaults={"level": ["phd"], "fields": ["hum.music", "hum.design"]})
+    general = process(Posting("jobsacuk-arts", "1", "https://x", "AHRC Doctoral Landscape Awards"), src)
+    assert general.fields == ["hum.music", "hum.design"] and general.level == ["phd"]
+    area_only = process(Posting("jobsacuk-arts", "2", "https://x", "PhD Studentships in the Humanities"), src)
+    assert area_only.fields == ["hum.music", "hum.design"]
+    specific = process(Posting("jobsacuk-arts", "3", "https://x", "PhD in Data Visualization and HCI"), src)
+    assert specific.fields == ["cs.hci"]

@@ -85,7 +85,7 @@ sources:
       levels: {"Masters/Postgraduate": masters, "PhD/Postdoctoral": phd}
       regions: [Africa, America, Asia, Australia and Oceania, Europe]
       eligible_regions: [Asia]
-      skip_titles: ["opportunities currently open", "closing soon"]
+      skip_titles: ["opportunities currently open", "closing soon", "summer school", "commonwealth"]
 
   - id: opportunitiesforyouth
     adapter: wp_scholarships
@@ -96,6 +96,7 @@ sources:
       regions: [Africa, America, Asia, Australia and Oceania, Europe,
                 Latin America and the Caribbean, Middle East and North Africa, South America]
       eligible_regions: [Asia, Middle East and North Africa]
+      skip_titles: ["summer school", "commonwealth"]
 
   # --- Aggregators ----------------------------------------------------------
   # Madgex job boards: newest job pages from the job sitemap, read via their
@@ -153,8 +154,12 @@ sources:
   # discipline's PhD listing on its own (duplicates are dropped by fingerprint).
   - id: jobsacuk-arts
     adapter: jobsacuk
-    params: { path: /search/creative-arts-and-design/phd, max_pages: 2 }
-    defaults: { country: GB, level: [phd] }   # the listing is PhDs only
+    params: { path: /search/creative-arts-and-design/phd, max_pages: 1 }   # ~20 posts in all
+    defaults:
+      country: GB
+      level: [phd]   # the listing is PhDs only
+      # Used when a post names no specific field (e.g. "AHRC studentships").
+      fields: [hum.arts, hum.design, hum.graphic, hum.music, hum.film, hum.fashion, hum.arch, hum.arthistory]
 
   - id: euraxess
     adapter: euraxess

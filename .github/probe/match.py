@@ -21,3 +21,4 @@ for x in rows:
     print(f"{x['source_id']:<22} {','.join(x['level']):<22} {','.join(x.get('fields') or []):<22} f={x.get('funded')!s:<5} dl={x.get('deadline')} {'+'.join(hit) or '-':<6} {x['title'][:90]}")
 for k, p in P.items():
     print(k, "matches:", sum(ok(p, x) for x in rows), "of", len(rows))
+# r2
