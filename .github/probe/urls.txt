@@ -1,6 +1,0 @@
-https://www.academictransfer.com/sitemap-vacancies.xml
-https://jobrxiv.org/job_listing-sitemap31.xml
-https://jobrxiv.org/feed/?post_type=job_listing
-https://www.unijobs.at/sitemap.xml
-https://www.universityaffairs.ca/feed/?post_type=job
-https://jobs.chemistryworld.com/sitemap2-1.xml

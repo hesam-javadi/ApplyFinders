@@ -28,9 +28,11 @@
 #     API; check DAAD's terms before using it (the International Programmes
 #     database is used below: www2.daad.de has no robots.txt)
 #   - Study in NL / Study in Denmark / Campus France scholarship finders: URLs 404
-# Candidates: AcademicTransfer (NL, allowed, Nuxt app with JSON data),
-# AcademicJobsOnline (has an RSS link that returned 404), more Varbi universities,
-# single-programme pages (ETH ESOP, EPFL excellence fellowships).
+# Checked 2026-12-19, not usable: AcademicJobsOnline (robots.txt), New Scientist
+# Jobs (closed), Chemistry World jobs and HigherEdJobs (403 / bot wall),
+# Jobbnorge and unijobs.at (no sitemap or feed of job pages), University Affairs
+# (its feed is articles, not jobs), jobRxiv (feed has no location, many industry
+# posts). Inside Higher Ed careers works like Chronicle but is mostly non-academic.
 
 sources:
   # --- Master's programmes and scholarships ----------------------------------
@@ -86,6 +88,34 @@ sources:
       sitemap: https://www.timeshighereducation.com/unijobs/sitemap2-1.xml
       url_pattern: '/unijobs/listing/(\d+)/'
       max_new: 40
+
+  # Science Careers (AAAS): worldwide, strong on US PhD/postdoc/faculty posts.
+  - id: science-careers
+    adapter: sitemap_jobposting
+    params:
+      sitemap: https://jobs.sciencecareers.org/sitemap2-1.xml
+      url_pattern: '/job/(\d+)/'
+      max_new: 40
+
+  # The Chronicle of Higher Education jobs: mostly US and Canada (faculty,
+  # postdoc and research posts; admin jobs are dropped by the classifier).
+  - id: chronicle-jobs
+    adapter: sitemap_jobposting
+    params:
+      sitemap: https://jobs.chronicle.com/sitemap2-1.xml
+      url_pattern: '/job/(\d+)/'
+      max_new: 40
+
+  # AcademicTransfer: nearly every Dutch university and research institute
+  # (PhD, postdoc, faculty). English ads only (/en/jobs/); Dutch-only ads are
+  # aimed at Dutch speakers. robots.txt asks for 10 s between requests.
+  - id: academictransfer
+    adapter: sitemap_jobposting
+    params:
+      sitemap: https://www.academictransfer.com/sitemap-vacancies.xml
+      url_pattern: '/en/jobs/(\d+)/'
+      max_new: 25
+    defaults: { country: NL }
 
   - id: jobsacuk
     adapter: jobsacuk
