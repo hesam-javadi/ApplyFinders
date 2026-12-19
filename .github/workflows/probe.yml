@@ -18,7 +18,10 @@ jobs:
       - run: uv sync --frozen
       - name: URL checks
         run: uv run python ../.github/probe/urls.py || true
+      - name: Curated candidates
+        run: uv run python ../.github/probe/curated_check.py || true
       - name: Coverage
+        if: hashFiles('.github/probe/run_coverage') != ''
         run: |
           uv run python ../.github/probe/mksources.py > /tmp/sources.yaml
           uv run python -m applyfinders.run --dry-run --sources /tmp/sources.yaml --out /tmp/out.jsonl || true

@@ -1,0 +1,49 @@
+entries:
+# --- Austria
+- {title: "ISTA PhD Program (fully funded)", url: "https://phd.ista.ac.at/phd-application-admission/", institution: "Institute of Science and Technology Austria (ISTA)", countries: [AT], level: [phd], fields: [all], funded: true}
+- {title: "Vienna BioCenter PhD Programme", url: "https://training.vbc.ac.at/phd-program/", institution: "Vienna BioCenter", countries: [AT], level: [phd], funded: true}
+# --- Luxembourg
+- {title: "University of Luxembourg doctoral education", url: "https://www.uni.lu/en/education/doctoral-education/", institution: "University of Luxembourg", countries: [LU], level: [phd]}
+# --- Ireland
+- {title: "Government of Ireland International Education Scholarships (GOI-IES)", url: "https://hea.ie/policy/internationalisation/goi-ies/", institution: "Higher Education Authority (Ireland)", countries: [IE], level: [masters, phd, scholarship], fields: [all], funded: true}
+- {title: "Research Ireland Government of Ireland Postgraduate Scholarship", url: "https://www.researchireland.ie/funding/government-of-ireland-postgraduate-scholarship-programme/", institution: "Research Ireland", countries: [IE], level: [phd, scholarship], fields: [all], funded: true}
+# --- Spain / Portugal
+- {title: "\"la Caixa\" Doctoral INPhINIT Fellowships (Incoming)", url: "https://fundacionlacaixa.org/en/la-caixa-foundation-doctoral-inphinit-fellowships", institution: "\"la Caixa\" Foundation", countries: [ES, PT], level: [phd, scholarship], fields: [all], funded: true}
+- {title: "\"la Caixa\" fellowships", url: "https://lacaixafellowships.org/en/", institution: "\"la Caixa\" Foundation", countries: [ES, PT], level: [phd, postdoc, scholarship], fields: [all], funded: true}
+# --- Greece
+- {title: "IKY scholarships for foreign citizens", url: "https://www.iky.gr/en/", institution: "State Scholarships Foundation (IKY)", countries: [GR], level: [masters, phd, scholarship]}
+# --- Poland
+- {title: "NAWA open calls (incl. Ulam postdoc fellowships)", url: "https://nawa.gov.pl/en/trwajace-2/programy-nawa/nabory-trwajace", institution: "NAWA (Polish National Agency for Academic Exchange)", countries: [PL], level: [phd, postdoc, scholarship], fields: [all], funded: true}
+# --- Czechia / Slovakia
+- {title: "Czech Government Scholarships", url: "https://www.msmt.gov.cz/eu-and-international-affairs/government-scholarships-developing-countries", institution: "Czech Ministry of Education", countries: [CZ], level: [masters, phd, scholarship], fields: [all], funded: true}
+- {title: "National Scholarship Programme of the Slovak Republic", url: "https://www.scholarships.sk/en/", institution: "SAIA", countries: [SK], level: [masters, phd, postdoc, scholarship], fields: [all], funded: true}
+- {title: "National Scholarship Programme of the Slovak Republic (ministry)", url: "https://www.minedu.sk/national-scholarship-programme-of-the-slovak-republic/", institution: "SAIA", countries: [SK], level: [masters, phd, postdoc, scholarship], fields: [all], funded: true}
+# --- Baltics
+- {title: "Estonian national scholarships for international students", url: "https://www.harno.ee/en/scholarships-and-grants/scholarships-studying-and-working-estonia/scholarships-international", institution: "HARNO (Estonia)", countries: [EE], level: [masters, phd, scholarship], fields: [all], funded: true}
+- {title: "Study in Estonia Master's scholarships", url: "https://studyinestonia.ee/master-degree-scholarships", institution: "Study in Estonia", countries: [EE], level: [masters, scholarship], fields: [all]}
+- {title: "Lithuanian state scholarships for full-time Master's", url: "https://studyin.lt/scholarships/full-time-master-degree-studies/", institution: "Education Exchanges Support Foundation (Lithuania)", countries: [LT], level: [masters, scholarship], fields: [all], funded: true}
+- {title: "Latvian state scholarships for foreigners", url: "https://www.viaa.gov.lv/en/scholarships-foreigners", institution: "VIAA (Latvia)", countries: [LV], level: [masters, phd, scholarship], fields: [all]}
+# --- Romania
+- {title: "Romanian Government scholarships for foreign citizens", url: "https://www.studyinromania.gov.ro/", institution: "Romanian Ministry of Foreign Affairs", countries: [RO], level: [masters, phd, scholarship], fields: [all], funded: true}
+- {title: "Romanian MFA scholarships (Univ. Bucharest page)", url: "https://unibuc.ro/scholarships-for-foreign-citizens/", institution: "Romanian Ministry of Foreign Affairs", countries: [RO], level: [masters, phd, scholarship], fields: [all], funded: true}
+# --- Canada / Australia / NZ
+- {title: "Banting Postdoctoral Fellowships", url: "https://banting.fellowships-bourses.gc.ca/en/app-dem_overview-apercu.html", institution: "Government of Canada", countries: [CA], level: [postdoc], fields: [all], funded: true}
+- {title: "University of Melbourne Graduate Research Scholarships", url: "https://scholarships.unimelb.edu.au/awards/graduate-research-scholarships", institution: "University of Melbourne", countries: [AU], level: [masters, phd, scholarship], fields: [all], funded: true}
+- {title: "University of Melbourne graduate research applications (international)", url: "https://study.unimelb.edu.au/how-to-apply/graduate-research/international-applications/applications", institution: "University of Melbourne", countries: [AU], level: [phd]}
+- {title: "ANU University Research Scholarships", url: "https://www.anu.edu.au/study/scholarships/find-a-scholarship/anu-university-research-scholarships", institution: "Australian National University", countries: [AU], level: [phd, scholarship], fields: [all], funded: true}
+- {title: "University of Auckland Doctoral Scholarship", url: "https://www.auckland.ac.nz/en/study/scholarships-and-awards/find-a-scholarship/university-of-auckland-doctoral-scholarship-500-pgr.html", institution: "University of Auckland", countries: [NZ], level: [phd, scholarship], fields: [all], funded: true}
+# --- HK / TW / SG / MY
+- {title: "Hong Kong PhD Fellowship Scheme (HKPFS)", url: "https://cerg1.ugc.edu.hk/hkpfs/index.html", institution: "Research Grants Council of Hong Kong", countries: [HK], level: [phd, scholarship], fields: [all], funded: true}
+- {title: "HKU Hong Kong PhD Fellowship Scheme", url: "https://gradsch.hku.hk/prospective_students/fees_scholarships_and_financial_support/hong_kong_phd_fellowship_scheme", institution: "University of Hong Kong", countries: [HK], level: [phd, scholarship], fields: [all], funded: true}
+- {title: "Taiwan International Graduate Program (TIGP), Academia Sinica", url: "https://tigp.sinica.edu.tw/", institution: "Academia Sinica", countries: [TW], level: [phd], fields: [all], funded: true}
+- {title: "Singapore International Graduate Award (SINGA)", url: "https://www.a-star.edu.sg/Scholarships/for-graduate-studies/singapore-international-graduate-award-singa", institution: "A*STAR, NUS, NTU, SUTD, SMU", countries: [SG], level: [phd, scholarship], fields: [all], funded: true}
+- {title: "NUS Graduate School scholarships", url: "https://nusgs.nus.edu.sg/scholarships/", institution: "National University of Singapore", countries: [SG], level: [phd, scholarship], funded: true}
+- {title: "Malaysia International Scholarship (MIS)", url: "https://biasiswa.mohe.gov.my/INTER/", institution: "Malaysian Ministry of Higher Education", countries: [MY], level: [masters, phd, scholarship], fields: [all], funded: true}
+# --- Gulf
+- {title: "MBZUAI graduate admissions (fully funded MSc/PhD)", url: "https://mbzuai.ac.ae/study/admission-process/", institution: "Mohamed bin Zayed University of Artificial Intelligence", countries: [AE], level: [masters, phd, scholarship], fields: [cs], funded: true}
+- {title: "Khalifa University graduate scholarship for international students", url: "https://ku.ac.ae/scholarship/graduate-research-teaching-scholarship-for-international-students", institution: "Khalifa University", countries: [AE], level: [masters, phd, scholarship], funded: true}
+- {title: "Khalifa University postgraduate admissions", url: "https://ku.ac.ae/postgraduate-admissions", institution: "Khalifa University", countries: [AE], level: [masters, phd]}
+- {title: "HBKU graduate admissions", url: "https://hbku.edu.qa/en/node/32792", institution: "Hamad Bin Khalifa University", countries: [QA], level: [masters, phd, scholarship], funded: true}
+- {title: "HBKU admission (main)", url: "https://www.hbku.edu.qa/en/admissions", institution: "Hamad Bin Khalifa University", countries: [QA], level: [masters, phd]}
+- {title: "KAUST admission timelines (fully funded MS/PhD)", url: "https://admissions.kaust.edu.sa/how-to-apply/admission-timelines", institution: "KAUST", countries: [SA], level: [masters, phd, scholarship], fields: [all], funded: true}
+- {title: "Sultan Qaboos University postgraduate admission", url: "https://www.squ.edu.om/postgraduate", institution: "Sultan Qaboos University", countries: [OM], level: [masters, phd]}
