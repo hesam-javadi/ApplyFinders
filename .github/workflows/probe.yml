@@ -1,0 +1,20 @@
+name: Source probe (temporary)
+on:
+  push:
+    branches: [claude/project-thread-4016b7]
+    paths: [.github/workflows/probe.yml, .github/probe/**]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: collector
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv sync --frozen
+      - name: URL checks
+        run: uv run python ../.github/probe/urls.py || true
