@@ -23,7 +23,7 @@ import re
 from collections.abc import Callable, Iterator
 from xml.etree import ElementTree
 
-from ..http import BlockedByRobots
+from ..http import BlockedByRobots, SiteUnavailable
 from ..jsonld import find_job_postings, summarize
 from ..models import Posting
 from .base import Adapter, register
@@ -48,7 +48,7 @@ class SitemapJobPostingAdapter(Adapter):
             fetched += 1
             try:
                 html = self.fetcher.get_text(url)
-            except BlockedByRobots:
+            except (BlockedByRobots, SiteUnavailable):
                 raise
             except Exception:
                 # One job page failing (a 502, a removed ad) must not stop the

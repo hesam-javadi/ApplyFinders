@@ -4,7 +4,13 @@ funding, admission and language requirements, and where to apply.
 
 The list comes from the JSON the DAAD search page itself loads; each
 programme's detail page is read once per application round for its details.
-www2.daad.de has no robots.txt (everything allowed).
+www2.daad.de had no robots.txt when this was written (404, everything allowed).
+Since 2026-12-18 the whole host answers 503 with a maintenance page ("further
+information from 4 January 2027"), robots.txt included, so the fetcher treats
+the site as off-limits and runs log SiteUnavailable. Nothing to change here:
+the source resumes by itself once DAAD is back. If it comes back with a real
+robots.txt, check that /deutschland/studienangebote/international-programmes/
+is still allowed.
 
 A programme's id includes its listed deadline text, so when DAAD lists the next
 round the programme is read again and sent again. Programmes with no deadline
