@@ -15,6 +15,7 @@ with Fetcher(delay_seconds=0.5, retries=0) as f:
             else:
                 extra = f"jsonld_job={'JobPosting' in t} title={re.search(r'<title[^>]*>([^<]{0,80})', t).group(1).strip() if re.search(r'<title[^>]*>([^<]{0,80})', t) else ''!r}"
             print(f"OK   {len(t):>8} {kind} {u} {extra}")
+            if len(t) < 3000: print("     BODY " + t[:1500].replace("\n", " | "))
         except BlockedByRobots:
             print(f"ROBOTS          {u}")
         except Exception as e:
