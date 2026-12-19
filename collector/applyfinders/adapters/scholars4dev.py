@@ -102,6 +102,10 @@ def parse_entry(entry, source_id: str, eligible: set[str], today: date) -> Posti
         institution=_host(html),
         countries=countries,
         level=[*levels, "scholarship"],
+        # Open to every field unless the title names one (the classifier replaces
+        # "all" with the fields it finds). Without it a general scholarship reached
+        # only users who picked no field.
+        fields=["all"],
         funded=True if "fully funded scholarships" in folded else None,
         deadline=deadline,
         posted_at=_published(entry),

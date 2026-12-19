@@ -16,9 +16,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.2
       - run: uv sync --frozen
-      - name: URL checks
-        run: true
-      - name: Save raw pages
-        run: uv run python ../.github/probe/save.py || true
-      - uses: actions/upload-artifact@v4
-        with: { name: raw, path: /tmp/raw, retention-days: 3 }
+      - name: Dry run of the new sources
+        run: |
+          uv run python -m applyfinders.run --dry-run --only opportunitydesk opportunitiesforyouth jobsacuk-arts scholars4dev --out /tmp/out.jsonl || true
+          uv run python ../.github/probe/match.py /tmp/out.jsonl
