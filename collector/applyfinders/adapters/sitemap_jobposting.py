@@ -23,6 +23,7 @@ import re
 from collections.abc import Callable, Iterator
 from xml.etree import ElementTree
 
+from ..http import BlockedByRobots, SiteUnavailable
 from ..jsonld import find_job_postings, summarize
 from ..models import Posting
 from .base import Adapter, register
@@ -45,7 +46,15 @@ class SitemapJobPostingAdapter(Adapter):
             if fetched >= max_new:
                 break
             fetched += 1
-            posting = parse_job_page(self.fetcher.get_text(url), url, job_id, self.source.id)
+            try:
+                html = self.fetcher.get_text(url)
+            except (BlockedByRobots, SiteUnavailable):
+                raise
+            except Exception:
+                # One job page failing (a 502, a removed ad) must not stop the
+                # rest of the run; it is not marked seen, so it is tried again.
+                continue
+            posting = parse_job_page(html, url, job_id, self.source.id)
             if posting:
                 yield posting
 

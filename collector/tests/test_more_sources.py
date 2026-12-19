@@ -69,6 +69,39 @@ def test_sitemap_adapter_fetches_only_new_up_to_cap(fixture_text):
     assert p.level == ["faculty"]
 
 
+def test_sitemap_adapter_skips_a_failing_job_page(fixture_text):
+    urls = job_urls(fixture_text("nature_sitemap.xml"), NATURE_PATTERN)
+    pages = {SITEMAP: fixture_text("nature_sitemap.xml")}
+    pages.update({u: fixture_text("nature_job.html") for _, u in urls[1:3]})
+
+    class Flaky(FakeFetcher):
+        def get_text(self, url):
+            if url == urls[0][1]:
+                self.requested.append(url)
+                raise RuntimeError("502 Bad Gateway")
+            return super().get_text(url)
+
+    fetcher = Flaky(pages)
+    src = SourceConfig("nature-careers", "sitemap_jobposting",
+                       {"sitemap": SITEMAP, "url_pattern": NATURE_PATTERN.pattern, "max_new": 3})
+    items = list(SitemapJobPostingAdapter(src, fetcher).fetch(lambda i: False))
+    assert [p.external_id for p in items] == [u[0] for u in urls[1:3]]
+
+
+def test_jobposting_inside_webpage_main_entity():
+    html = (
+        '<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage",'
+        '"mainEntity":{"@type":"JobPosting","title":"PhD researcher in Law",'
+        '"validThrough":"2027-03-01T23:59:59+01:00",'
+        '"hiringOrganization":{"@type":"Organization","name":"University of Amsterdam"},'
+        '"jobLocation":{"@type":"Place","address":{"addressCountry":"NL","addressLocality":"Amsterdam"}}}}'
+        '</script>'
+    )
+    p = parse_job_page(html, "https://www.academictransfer.com/en/jobs/1/x/", "1", "academictransfer")
+    assert p and p.title == "PhD researcher in Law" and p.countries == ["NL"]
+    assert p.deadline == date(2027, 3, 1) and p.institution == "University of Amsterdam"
+
+
 def test_page_without_jobposting_is_skipped():
     assert parse_job_page("<html></html>", "https://x", "1", "s") is None
 

@@ -33,6 +33,11 @@ def find_job_postings(html: str) -> list[dict[str, Any]]:
                 continue
             if "@graph" in item and isinstance(item["@graph"], list):
                 stack.extend(item["@graph"])
+            # A JobPosting wrapped in a WebPage (AcademicTransfer: WebPage.mainEntity).
+            for key in ("mainEntity", "mainEntityOfPage"):
+                inner = item.get(key)
+                if isinstance(inner, (dict, list)):
+                    stack.extend(inner if isinstance(inner, list) else [inner])
             kind = item.get("@type")
             if kind == "JobPosting" or (isinstance(kind, list) and "JobPosting" in kind):
                 found.append(item)

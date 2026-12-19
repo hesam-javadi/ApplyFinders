@@ -14,6 +14,10 @@
 # Emile Boutmy (undergraduate dates come first); JISPA, UTokyo Komaba MEXT,
 # Schwarzman, Nagoya (first dates on their pages are not application deadlines);
 # Campus China / CSC (refuses bots, HTTP 412).
+# Checked 2026-12-19, left out: la Caixa INPhINIT, SAIA scholarships.sk, Univ.
+# Melbourne, MBZUAI (403 to bots); A*STAR SINGA (page is empty without JavaScript);
+# Lithuanian state scholarships (Iran not eligible); Romanian MFA scholarships
+# (no current official page found); HARNO Estonia (first date is a summer school's).
 #
 # Fields: title, url, level (required); institution, countries (ISO codes),
 # fields (taxonomy codes, or [all]), funded (true/false), deadline (YYYY-MM-DD),
@@ -409,3 +413,112 @@ entries:
   countries: [CN]
   level: [masters]
   fields: [all]
+
+# --- Added 2026-12-19 for countries with no other source (checked that day;
+# entries marked "watched" show no open round yet and fire when one appears).
+- title: ISTA PhD Program (fully funded)
+  url: https://phd.ista.ac.at/phd-application-admission/
+  institution: Institute of Science and Technology Austria (ISTA)
+  countries: [AT]
+  level: [phd]
+  fields: [all]
+  funded: true
+- title: Research Ireland Government of Ireland Postgraduate Scholarship
+  url: https://www.researchireland.ie/funding/government-of-ireland-postgraduate-scholarship-programme/
+  institution: Research Ireland
+  countries: [IE]
+  level: [phd, scholarship]
+  fields: [all]
+  funded: true
+- title: Government of Ireland International Education Scholarships (GOI-IES)
+  url: https://hea.ie/policy/internationalisation/goi-ies/
+  institution: Higher Education Authority (Ireland)
+  countries: [IE]
+  level: [masters, phd, scholarship]
+  fields: [all]
+  funded: true
+- title: NAWA calls for foreign researchers and students (incl. Ulam fellowships)
+  url: https://nawa.gov.pl/en/trwajace-2/programy-nawa/nabory-trwajace
+  institution: Polish National Agency for Academic Exchange (NAWA)
+  countries: [PL]
+  level: [phd, postdoc, scholarship]
+  fields: [all]
+  funded: true
+- title: National Scholarship Programme of the Slovak Republic
+  url: https://www.minedu.sk/national-scholarship-programme-of-the-slovak-republic/
+  institution: SAIA / Slovak Ministry of Education
+  countries: [SK]
+  level: [masters, phd, postdoc, scholarship]
+  fields: [all]
+  funded: true
+- title: Estonian National Scholarship (degree studies)
+  url: https://studyinestonia.ee/master-degree-scholarships
+  institution: Education and Youth Board of Estonia (HARNO)
+  countries: [EE]
+  level: [masters, phd, scholarship]
+  fields: [all]
+  funded: true
+  description: For international students admitted to a degree programme in Estonia; applications open each October.
+- title: Banting Postdoctoral Fellowships
+  url: https://banting.fellowships-bourses.gc.ca/en/app-dem_overview-apercu.html
+  institution: Government of Canada
+  countries: [CA]
+  level: [postdoc]
+  fields: [all]
+  funded: true
+- title: ANU University Research Scholarships (PhD)
+  url: https://www.anu.edu.au/study/scholarships/find-a-scholarship/anu-university-research-scholarships
+  institution: Australian National University
+  countries: [AU]
+  level: [phd, scholarship]
+  fields: [all]
+  funded: true
+- title: University of Auckland Doctoral Scholarship
+  url: https://www.auckland.ac.nz/en/study/scholarships-and-awards/find-a-scholarship/university-of-auckland-doctoral-scholarship-43-all.html
+  institution: University of Auckland
+  countries: [NZ]
+  level: [phd, scholarship]
+  fields: [all]
+  funded: true
+- title: Hong Kong PhD Fellowship Scheme (HKPFS)
+  url: https://cerg1.ugc.edu.hk/hkpfs/index.html
+  institution: Research Grants Council of Hong Kong
+  countries: [HK]
+  level: [phd, scholarship]
+  fields: [all]
+  funded: true
+- title: Taiwan International Graduate Program (TIGP), Academia Sinica
+  url: https://tigp.sinica.edu.tw/
+  institution: Academia Sinica
+  countries: [TW]
+  level: [phd]
+  fields: [all]
+  funded: true
+- title: NUS Graduate School research scholarships
+  url: https://nusgs.nus.edu.sg/scholarships/
+  institution: National University of Singapore
+  countries: [SG]
+  level: [phd, scholarship]
+  fields: [all]
+  funded: true
+- title: Khalifa University graduate admissions (scholarships for international students)
+  url: https://ku.ac.ae/postgraduate-admissions
+  institution: Khalifa University
+  countries: [AE]
+  level: [masters, phd]
+  fields: [all]
+  funded: true
+- title: HBKU graduate admissions (funded Master's and PhD)
+  url: https://www.hbku.edu.qa/en/admissions
+  institution: Hamad Bin Khalifa University
+  countries: [QA]
+  level: [masters, phd]
+  fields: [all]
+  funded: true
+- title: KAUST graduate admissions (fully funded MS and PhD)
+  url: https://admissions.kaust.edu.sa/how-to-apply/admission-timelines
+  institution: King Abdullah University of Science and Technology (KAUST)
+  countries: [SA]
+  level: [masters, phd, scholarship]
+  fields: [all]
+  funded: true
