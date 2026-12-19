@@ -53,7 +53,8 @@ applyfinders/
                  sitemap_jobposting (any sitemap + schema.org JobPosting),
                  jobsacuk, euraxess, erasmus_mundus (EU joint Master's),
                  studyinsweden (scholarships), curated (curated.yaml, watched pages),
-                 daad (German international Master's), scholars4dev (scholarships)
+                 daad (German international Master's), scholars4dev (scholarships),
+                 wp_scholarships (WordPress scholarship blogs, filtered by level and region)
   details.py     details from any page: funding, tuition, requirements, language,
                  eligibility, how to apply, start, duration; next deadline
   jsonld.py      schema.org JobPosting reader
