@@ -16,6 +16,9 @@ _contact = os.environ.get("APPLYFINDERS_CONTACT_URL")
 USER_AGENT = f"{ROBOTS_TOKEN}/0.1" + (f" (+{_contact})" if _contact else "")
 
 
+MAX_CRAWL_DELAY = 15.0
+
+
 class BlockedByRobots(Exception):
     pass
 
@@ -31,6 +34,7 @@ class Fetcher:
         )
         self._robots: dict[str, Robots] = {}
         self._last_hit: dict[str, float] = {}
+        self._host_delay: dict[str, float] = {}
 
     def close(self) -> None:
         self._client.close()
@@ -88,13 +92,17 @@ class Fetcher:
                     text = resp.text
             except httpx.TransportError:
                 text = "User-agent: *\nDisallow: /"
-            self._robots[origin] = Robots.parse(text, ROBOTS_TOKEN)
+            robots = Robots.parse(text, ROBOTS_TOKEN)
+            self._robots[origin] = robots
+            if robots.crawl_delay > self.delay:
+                # Honour the site's Crawl-delay (capped: a huge value would stall the run).
+                self._host_delay[host] = min(robots.crawl_delay, MAX_CRAWL_DELAY)
         return self._robots[origin]
 
     def _wait(self, host: str) -> None:
         last = self._last_hit.get(host)
         if last is not None:
-            remaining = self.delay - (time.monotonic() - last)
+            remaining = self._host_delay.get(host, self.delay) - (time.monotonic() - last)
             if remaining > 0:
                 time.sleep(remaining)
         self._last_hit[host] = time.monotonic()

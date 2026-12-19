@@ -38,3 +38,14 @@ def test_dollar_anchor_and_empty_disallow():
 
 def test_no_rules_allows_everything():
     assert Robots.parse("", UA).allowed("/x")
+
+
+def test_crawl_delay_of_our_group():
+    text = "User-agent: GPTBot\nDisallow: /\n\nUser-agent: *\nCrawl-delay: 10\nDisallow: /account/\n"
+    r = Robots.parse(text, "ApplyFindersBot")
+    assert r.crawl_delay == 10 and r.allowed("/jobs/1") and not r.allowed("/account/x")
+
+
+def test_crawl_delay_outside_any_group_is_ignored():
+    r = Robots.parse("Crawl-delay: 10\nUser-agent: *\nDisallow:\n", "ApplyFindersBot")
+    assert r.crawl_delay == 0 and r.allowed("/x")

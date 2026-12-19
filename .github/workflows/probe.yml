@@ -17,7 +17,7 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.2
       - run: uv sync --frozen
       - name: URL checks
-        run: uv run python ../.github/probe/urls.py || true
+        run: uv run python ../.github/probe/urls.py --deep || true
       - name: Curated candidates
         run: uv run python ../.github/probe/curated_check.py || true
       - name: Coverage
