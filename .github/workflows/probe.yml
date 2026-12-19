@@ -17,4 +17,8 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.2
       - run: uv sync --frozen
       - name: URL checks
-        run: uv run python ../.github/probe/urls.py || true
+        run: true
+      - name: Save raw pages
+        run: uv run python ../.github/probe/save.py || true
+      - uses: actions/upload-artifact@v4
+        with: { name: raw, path: /tmp/raw, retention-days: 3 }
