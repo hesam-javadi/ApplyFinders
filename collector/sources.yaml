@@ -26,7 +26,8 @@
 #   - Erasmus+ project pages: 403 (so Erasmus Mundus countries come from ROR instead)
 #   - DAAD scholarship database: results load in the browser from an undocumented
 #     API; check DAAD's terms before using it (the International Programmes
-#     database is used below: www2.daad.de has no robots.txt)
+#     database is used below: www2.daad.de had no robots.txt; it has been down
+#     for maintenance (503 on every page) since 2026-12-18, see adapters/daad.py)
 #   - Study in NL / Study in Denmark / Campus France scholarship finders: URLs 404
 # Candidates: AcademicTransfer (NL, allowed, Nuxt app with JSON data),
 # AcademicJobsOnline (has an RSS link that returned 404), more Varbi universities,

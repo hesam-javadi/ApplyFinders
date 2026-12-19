@@ -20,6 +20,12 @@ class BlockedByRobots(Exception):
     pass
 
 
+class SiteUnavailable(Exception):
+    """robots.txt could not be read (5xx or no connection), so per RFC 9309 the
+    whole site is treated as off-limits for this run. Usually a site outage or
+    maintenance window, not a robots.txt rule; the source recovers by itself."""
+
+
 class Fetcher:
     def __init__(self, delay_seconds: float = 2.0, timeout: float = 30.0, retries: int = 2):
         self.delay = delay_seconds
@@ -30,6 +36,7 @@ class Fetcher:
             follow_redirects=True,
         )
         self._robots: dict[str, Robots] = {}
+        self._down: dict[str, str] = {}  # origin -> why robots.txt couldn't be read
         self._last_hit: dict[str, float] = {}
 
     def close(self) -> None:
@@ -49,7 +56,10 @@ class Fetcher:
         path = parts.path or "/"
         if parts.query:
             path += "?" + parts.query
-        if not self._robots_for(origin).allowed(path):
+        robots = self._robots_for(origin)
+        if origin in self._down:
+            raise SiteUnavailable(f"{origin}/robots.txt: {self._down[origin]} ({url})")
+        if not robots.allowed(path):
             raise BlockedByRobots(url)
 
         last_error: Exception | None = None
@@ -82,12 +92,14 @@ class Fetcher:
                 if resp.status_code >= 500:
                     # Server trouble: treat the whole site as off-limits this run.
                     text = "User-agent: *\nDisallow: /"
+                    self._down[origin] = f"HTTP {resp.status_code}"
                 elif resp.status_code >= 400:
                     text = ""  # no robots.txt means no restrictions
                 else:
                     text = resp.text
-            except httpx.TransportError:
+            except httpx.TransportError as e:
                 text = "User-agent: *\nDisallow: /"
+                self._down[origin] = type(e).__name__
             self._robots[origin] = Robots.parse(text, ROBOTS_TOKEN)
         return self._robots[origin]
 
