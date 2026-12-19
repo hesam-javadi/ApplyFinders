@@ -44,6 +44,11 @@ def process(p: Posting, source: SourceConfig) -> Posting:
     classify(p)
     if not p.level and source.defaults.get("level"):
         p.level = list(source.defaults["level"])
+    # A listing that is one discipline (e.g. jobs.ac.uk's arts PhDs): a post that
+    # names no specific sub-field ("AHRC studentships", or only the area "hum")
+    # is open to all of that discipline's sub-fields.
+    if source.defaults.get("fields") and not any("." in f for f in p.fields):
+        p.fields = list(source.defaults["fields"])
     # e.g. Swedish university portals: PhD posts there are salaried employment.
     # Only fills an unknown value; an explicit "self-funded" in the ad still wins.
     if p.funded is None and isinstance(source.defaults.get("funded"), bool):

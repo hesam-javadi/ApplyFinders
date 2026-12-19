@@ -2,6 +2,9 @@
 
 Listing sorted newest first (sortOrder=1), 25 per page. Dates on the listing have
 no year ("04 Jan"), so the year is inferred relative to today.
+
+params.path narrows the search to one discipline or job type, e.g.
+"/search/creative-arts-and-design/phd" (default "/search/": everything).
 """
 
 from __future__ import annotations
@@ -23,10 +26,11 @@ PAGE_SIZE = 25
 class JobsAcUkAdapter(Adapter):
     def fetch(self, known: Callable[[str], bool]) -> Iterator[Posting]:
         max_pages = int(self.source.params.get("max_pages", 3))
+        path = self.source.params.get("path", "/search/")
         today = date.today()
         for page in range(max_pages):
             start = 1 + page * PAGE_SIZE
-            url = f"{BASE}/search/?sortOrder=1&pageSize={PAGE_SIZE}&startIndex={start}"
+            url = f"{BASE}{path}?sortOrder=1&pageSize={PAGE_SIZE}&startIndex={start}"
             items = list(parse_listing(self.fetcher.get_text(url), self.source.id, today))
             fresh = [p for p in items if not known(p.external_id)]
             yield from fresh
