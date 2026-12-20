@@ -38,12 +38,15 @@ To see a digest's Persian layout without Telegram, use [scripts/preview-digest.t
 | `/profile` | Profile summary with an edit button per section, plus pause/resume |
 | `/latest` | The last 8 postings sent to the user, with save buttons |
 | `/saved` | Saved postings, nearest deadline first, each with a 🗑 remove button |
+| `/explore` | Exploration: pick a country, optionally filter by level, field area and "funded only", and page through every open posting there (6 per page, with 💾 and ℹ️). Independent of the profile; also on the welcome and /profile screens |
 | `/suggest <url or text>` | Suggest a source; stored, and forwarded to admins |
 | `/pause`, `/resume` | Stop or restart notifications |
 | `/stop` | Asks for confirmation, then deletes everything stored about the user |
 | `/help` | Help |
 | `/stats` | Admin only: users, postings, saves, "not relevant" taps, suggestions |
 | `/sources` | Admin only: each source's last run, new items, consecutive failures |
+
+Exploration (`src/explore.ts`) is stateless: the filter travels in the buttons' callback data (`xr:DE.phd.cs.1.0` = country, level, area, funded only, page), so it needs no table or migration. "Open" means a deadline of today or later, or no deadline and first seen in the last 60 days. A European country also shows postings tagged "several European countries". Postings the user marked 👎 are hidden.
 
 Under every digest message, each item has **💾 save**, **👎 not relevant** and **ℹ️ details** buttons (one item per row). ℹ️ sends a new message with the posting's details (funding, tuition, requirements, language, eligibility, how to apply, start, duration), quoted in the ad's original language; it also appears in /saved and /latest. Details live in the `postings.details` JSON column (migration 0005) and are sent by the collector in each posting's `details` object.
 

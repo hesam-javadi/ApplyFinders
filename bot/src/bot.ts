@@ -9,6 +9,7 @@ import type { Env } from "./env";
 import { adminIds, feedbackStats, notifyAdmins, saveSuggestion, sourcesReport } from "./admin";
 import { buildDetails } from "./details";
 import type { DigestItem } from "./digest";
+import { exploreCallback, regionsScreen } from "./explore";
 import { fa } from "./i18n/fa";
 import { todayUtc } from "./ingest";
 import { latestItems, latestScreen, markNotRelevant, savePosting, savedItems, savedScreen, unsave } from "./lists";
@@ -102,6 +103,11 @@ export function createBot(env: Env, botInfo?: BotFullInfo): Bot {
     await ctx.reply(s.text, { ...HTML, reply_markup: s.keyboard, link_preview_options: NO_PREVIEW });
   });
 
+  bot.command("explore", async (ctx) => {
+    const s = regionsScreen();
+    await ctx.reply(s.text, { ...HTML, reply_markup: s.keyboard });
+  });
+
   bot.command("suggest", async (ctx) => {
     const text = ctx.match.trim();
     if (!text) return void (await ctx.reply(fa.suggest.usage, HTML));
@@ -116,6 +122,14 @@ export function createBot(env: Env, botInfo?: BotFullInfo): Bot {
     const chatId = ctx.chat?.id ?? ctx.from.id;
     const data = ctx.callbackQuery.data;
     const [action = "", arg = "", arg2 = ""] = data.split(":");
+
+    // 🔭 Exploration: browse open postings by country and filters. Works without a profile.
+    if (action === "x" || /^x[gcflar_]$/.test(action)) {
+      await ctx.answerCallbackQuery();
+      const s = await exploreCallback(env.DB, chatId, data, todayUtc());
+      if (s) await edit(ctx, { ...s, noPreview: true });
+      return;
+    }
 
     // ℹ️ full details of one posting, as a new message.
     if (action === "dt") {
@@ -384,9 +398,13 @@ async function show(ctx: Context, s: S.Screen) {
   await edit(ctx, s);
 }
 
-async function edit(ctx: Context, s: { text: string; keyboard?: S.Screen["keyboard"] }) {
+async function edit(ctx: Context, s: { text: string; keyboard?: S.Screen["keyboard"]; noPreview?: boolean }) {
   try {
-    await ctx.editMessageText(s.text, { ...HTML, reply_markup: s.keyboard });
+    await ctx.editMessageText(s.text, {
+      ...HTML,
+      reply_markup: s.keyboard,
+      ...(s.noPreview ? { link_preview_options: NO_PREVIEW } : {}),
+    });
   } catch (e) {
     // Double taps re-render the same content; Telegram rejects that harmlessly.
     if (e instanceof GrammyError && e.description.includes("message is not modified")) return;
