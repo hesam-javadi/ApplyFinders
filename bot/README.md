@@ -145,6 +145,13 @@ Then open the Actions tab, choose **Collect positions**, and click **Run workflo
 
 The first run sends everything currently listed (a few hundred postings), so users who finished onboarding may get a large first digest. Daily and weekly digests cap that at 24 per user.
 
+**10. Optional: deploy from GitHub.** The **Deploy bot** workflow deploys on every push to `main` that touches `bot/`, and can be run by hand from the Actions tab, so you don't need wrangler on your own computer. It runs the tests, applies D1 migrations, deploys, and re-registers the Telegram commands. Add these Actions secrets:
+- `CLOUDFLARE_API_TOKEN`: Cloudflare dashboard → My Profile → API Tokens → Create Token → "Edit Cloudflare Workers" template, then add the permission Account → D1 → Edit.
+- `CLOUDFLARE_ACCOUNT_ID`: shown on the dashboard's Workers & Pages overview page.
+- `ADMIN_SECRET` (optional): the Worker's `ADMIN_SECRET`; without it the command list isn't refreshed.
+
+Until the Cloudflare secrets exist the workflow skips with a notice.
+
 ## Free-plan limits that matter
 
 - 100,000 Worker requests per day. Each button tap is one request; each collector run makes about 8.

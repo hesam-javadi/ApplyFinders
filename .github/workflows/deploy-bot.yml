@@ -1,0 +1,74 @@
+name: Deploy bot
+
+# Deploys the Telegram bot (bot/) to Cloudflare Workers whenever bot code lands
+# on main, or by hand from the Actions tab. Needs repository secrets:
+#   CLOUDFLARE_API_TOKEN   token from the "Edit Cloudflare Workers" template, plus D1 Edit
+#   CLOUDFLARE_ACCOUNT_ID  shown on the Cloudflare dashboard's Workers page
+#   ADMIN_SECRET           optional: same value as the Worker's ADMIN_SECRET; re-registers
+#                          the Telegram commands after each deploy (uses INGEST_URL to find the Worker)
+# Without the Cloudflare secrets the job skips with a notice instead of failing.
+
+on:
+  push:
+    branches: [main]
+    paths: ["bot/**", ".github/workflows/deploy-bot.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-bot
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: bot
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Check secrets
+        id: check
+        working-directory: .
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::notice::CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID not set; skipping deploy."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v7
+        if: steps.check.outputs.ready == 'true'
+      - uses: actions/setup-node@v7
+        if: steps.check.outputs.ready == 'true'
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: bot/package-lock.json
+      - run: npm ci
+        if: steps.check.outputs.ready == 'true'
+      - run: npm run typecheck
+        if: steps.check.outputs.ready == 'true'
+      - run: npm test
+        if: steps.check.outputs.ready == 'true'
+      - name: Apply D1 migrations
+        if: steps.check.outputs.ready == 'true'
+        run: npx wrangler d1 migrations apply applyfinders --remote
+      - name: Deploy
+        if: steps.check.outputs.ready == 'true'
+        run: npx wrangler deploy
+      - name: Register Telegram commands
+        if: steps.check.outputs.ready == 'true'
+        env:
+          ADMIN_SECRET: ${{ secrets.ADMIN_SECRET }}
+          INGEST_URL: ${{ secrets.INGEST_URL }}
+        run: |
+          if [ -z "$ADMIN_SECRET" ] || [ -z "$INGEST_URL" ]; then
+            echo "::notice::ADMIN_SECRET or INGEST_URL not set; Telegram commands not re-registered."
+            exit 0
+          fi
+          curl -fsS -X POST -H "Authorization: Bearer $ADMIN_SECRET" "${INGEST_URL%/ingest}/admin/setup" | grep -v '^{'
