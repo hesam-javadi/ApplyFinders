@@ -35,7 +35,7 @@ describe("onboarding", () => {
     const h = makeHarness(201);
     const start = await h.say("/start");
     expect(lastText(start)).toContain("اپلای‌فایندر");
-    expect(lastButtons(start)).toEqual(["go"]);
+    expect(lastButtons(start)).toEqual(["go", "x"]);
 
     const done = await onboard(h);
     expect(lastText(done)).toContain("پروفایلتان ساخته شد");

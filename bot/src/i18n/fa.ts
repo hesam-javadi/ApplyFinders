@@ -121,6 +121,7 @@ export const fa = {
     "/profile — دیدن و ویرایش پروفایل\n" +
     "/latest — آخرین موقعیت‌هایی که برایتان فرستاده شد\n" +
     "/saved — موقعیت‌های ذخیره‌شده (با یادآوری مهلت)\n" +
+    "/explore — کاوش همهٔ موقعیت‌های باز یک کشور، با فیلتر مقطع، حوزه و بودجه\n" +
     "/suggest — پیشنهاد یک سایت یا منبع تازه\n" +
     "/pause — توقف موقت ارسال موقعیت‌ها\n" +
     "/resume — ادامهٔ ارسال\n" +
@@ -148,6 +149,40 @@ export const fa = {
     removed: "از فهرست حذف شد 🗑",
     notRelevantOk: "ممنون، ثبت شد 👍",
     gone: "این موقعیت دیگر در دسترس نیست.",
+  },
+
+  explore: {
+    title: "🔭 <b>کاوش موقعیت‌ها</b>",
+    pickRegion:
+      "🔭 <b>کاوش موقعیت‌ها</b>\n\n" +
+      "همهٔ موقعیت‌های باز (مهلت‌نگذشته) یک کشور را ببینید، جدا از پروفایلتان.\n\n" +
+      "اول منطقه را انتخاب کنید:",
+    pickCountry: (region: string) => `🔭 کشور مورد نظر در «${region}» را انتخاب کنید:`,
+    pickLevel: "🎓 مقطع را انتخاب کنید:",
+    pickArea: "📚 حوزه را انتخاب کنید:",
+    country: "🌍 کشور",
+    level: "🎓 مقطع",
+    area: "📚 حوزه",
+    funding: "💶 بودجه",
+    any: "همه",
+    fundedOnly: "فقط دارای بودجه",
+    found: (n: number) => `${faNum(n)} موقعیت باز پیدا شد.`,
+    noneFound: "با این فیلترها موقعیت بازی پیدا نشد. فیلترها را بازتر کنید یا کشور دیگری را امتحان کنید.",
+    resultsTitle: (country: string, total: number, page: number, pages: number) =>
+      `🔭 <b>موقعیت‌های باز در ${country}</b> (${faNum(total)})` +
+      (pages > 1 ? `\nصفحهٔ ${faNum(page)} از ${faNum(pages)}` : ""),
+    resultsFooter: "💾 = ذخیره · ℹ️ = جزئیات کامل",
+    btn: {
+      open: "🔭 کاوش موقعیت‌های باز یک کشور",
+      level: (v: string) => `🎓 مقطع: ${v}`,
+      area: (v: string) => `📚 حوزه: ${v}`,
+      fundedOnly: "💶 فقط دارای بودجه",
+      show: (n: number) => `🔍 دیدن ${faNum(n)} موقعیت`,
+      changeCountry: "🌍 تغییر کشور",
+      changeFilters: "⚙️ تغییر فیلترها",
+      next: "بعدی ⬅️",
+      prev: "➡️ قبلی",
+    },
   },
 
   reminders: {
@@ -271,6 +306,7 @@ export const fa = {
     { command: "profile", description: "دیدن و ویرایش پروفایل" },
     { command: "latest", description: "آخرین موقعیت‌های فرستاده‌شده" },
     { command: "saved", description: "موقعیت‌های ذخیره‌شده" },
+    { command: "explore", description: "کاوش موقعیت‌های باز یک کشور" },
     { command: "suggest", description: "پیشنهاد منبع تازه" },
     { command: "pause", description: "توقف موقت ارسال" },
     { command: "resume", description: "ادامهٔ ارسال" },

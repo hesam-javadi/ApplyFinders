@@ -15,7 +15,10 @@ export interface Screen {
 const mark = (on: boolean, label: string) => (on ? `✅ ${label}` : label);
 
 export function welcomeScreen(): Screen {
-  return { text: fa.welcome, keyboard: new InlineKeyboard().text(fa.btn.start, "go") };
+  return {
+    text: fa.welcome,
+    keyboard: new InlineKeyboard().text(fa.btn.start, "go").row().text(fa.explore.btn.open, "x"),
+  };
 }
 
 export function levelsScreen(p: Profile): Screen {
@@ -131,7 +134,9 @@ export function profileScreen(user: User, p: Profile, header?: string): Screen {
     .text(b.editFunding, "ed:funding")
     .row()
     .text(b.editFrequency, "ed:frequency")
-    .text(user.paused ? b.resume : b.pause, "pz");
+    .text(user.paused ? b.resume : b.pause, "pz")
+    .row()
+    .text(fa.explore.btn.open, "x");
   return { text, keyboard: kb };
 }
 
