@@ -383,6 +383,9 @@ Each phase ends with something working.
   - Fields made specific: 43 new sub-fields split off broad ones (e.g. "art, architecture and design" → architecture, industrial/product design, graphic design, fashion/interior, music, film/theatre, art history, fine arts). Old codes stay valid with a narrower meaning; migration 0006 gives profiles that had an old code the codes split off from it.
   - Japan and China: 21 official pages watched (MEXT, JASSO/Study in Japan, Kobe ADB-Japan, JJ/WBGSP, Rotary Yoneyama, Honjo, UTokyo, Kyoto, Osaka, Tohoku, Kyushu, Tsukuba, Hiroshima, Waseda, OIST; Yenching, ANSO, Tsinghua). Not usable: Campus China/CSC (HTTP 412 to bots), JREC-IN (results load separately, no feed or sitemap), most Chinese university international offices (no response or no dates on the page).
 
+### Phase 7 — Telegram Mini App
+- **Status (2026-12-21): in progress.** A Persian Mini App (Explore, Saved, Latest, details, profile editor) on the same Worker: static files via Workers Static Assets under `/app/`, a JSON API under `/api/*` authenticated with Telegram's signed initData, and launch buttons (menu button, welcome and `/profile`). No new services, no migration. Built in two parts (Worker/API and frontend); see `bot/README.md` → Mini App.
+
 ---
 
 ## 8. Testing strategy

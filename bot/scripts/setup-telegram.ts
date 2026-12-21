@@ -1,5 +1,5 @@
-// One-time (and after any change) Telegram setup: webhook, Persian commands and
-// descriptions. Run with Node 23.6+ (types are stripped natively):
+// One-time (and after any change) Telegram setup: webhook, Persian commands,
+// descriptions and the Mini App menu button. Run with Node 23.6+ (types are stripped natively):
 //
 //   $env:TELEGRAM_BOT_TOKEN = "..."; $env:TELEGRAM_WEBHOOK_SECRET = "..."
 //   $env:WORKER_URL = "https://applyfinders-bot.<you>.workers.dev"
@@ -43,6 +43,13 @@ await call("setWebhook", {
 await call("setMyCommands", { commands: fa.commands });
 await call("setMyDescription", { description: fa.botDescription });
 await call("setMyShortDescription", { short_description: fa.botShortDescription });
+await call("setChatMenuButton", {
+  menu_button: {
+    type: "web_app",
+    text: fa.miniApp.menuButton,
+    web_app: { url: process.env.MINI_APP_URL ?? `${workerUrl}/app/` },
+  },
+});
 const info = (await call("getWebhookInfo")) as { url: string; last_error_message?: string };
 
 console.log(`\nWebhook: ${info.url}`);

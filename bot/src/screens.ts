@@ -14,10 +14,16 @@ export interface Screen {
 
 const mark = (on: boolean, label: string) => (on ? `✅ ${label}` : label);
 
-export function welcomeScreen(): Screen {
+/** Keyboard that starts with the Mini App button when its URL is known. */
+function withMiniApp(miniAppUrl?: string): InlineKeyboard {
+  const kb = new InlineKeyboard();
+  return miniAppUrl ? kb.webApp(fa.miniApp.openButton, miniAppUrl).row() : kb;
+}
+
+export function welcomeScreen(miniAppUrl?: string): Screen {
   return {
     text: fa.welcome,
-    keyboard: new InlineKeyboard().text(fa.btn.start, "go").row().text(fa.explore.btn.open, "x"),
+    keyboard: withMiniApp(miniAppUrl).text(fa.btn.start, "go").row().text(fa.explore.btn.open, "x"),
   };
 }
 
@@ -120,10 +126,10 @@ export function frequencyScreen(current?: DigestMode): Screen {
   return { text: fa.frequencyPrompt, keyboard: kb };
 }
 
-export function profileScreen(user: User, p: Profile, header?: string): Screen {
+export function profileScreen(user: User, p: Profile, header?: string, miniAppUrl?: string): Screen {
   const text = (header ? `${header}\n\n` : "") + profileSummary(user, p);
   const b = fa.btn;
-  const kb = new InlineKeyboard()
+  const kb = withMiniApp(miniAppUrl)
     .text(b.editLevels, "ed:levels")
     .text(b.editFields, "ed:fields")
     .row()

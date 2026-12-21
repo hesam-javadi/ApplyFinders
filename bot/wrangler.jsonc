@@ -4,6 +4,11 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
+  // Mini App static files (public/app/), served free by Workers Static Assets.
+  // /api/* always reaches the Worker; any path without a file (/, /telegram,
+  // /ingest, /admin/setup) falls through to it too. Keep public/ free of a root
+  // index.html so GET / stays the Worker's health text.
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
   "d1_databases": [
     {
       "binding": "DB",
@@ -22,6 +27,8 @@
   //   ADMIN_CHAT_IDS           comma-separated Telegram chat ids that get /stats,
   //                            /sources, source-failure alerts and /suggest notes
   //                            (a secret so personal ids stay out of the repo)
+  // Optional variable:
+  //   MINI_APP_URL             Mini App address; default "<worker origin>/app/"
   // Sends due digests every 10 minutes (free plan allows cron triggers).
   "triggers": { "crons": ["*/10 * * * *"] },
   "observability": { "enabled": true }

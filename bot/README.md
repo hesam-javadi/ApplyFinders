@@ -152,6 +152,31 @@ The first run sends everything currently listed (a few hundred postings), so use
 
 Until the Cloudflare secrets exist the workflow skips with a notice.
 
+## Mini App
+
+A Persian Mini App inside the bot (Explore, Saved, Latest, posting details, profile editor). It costs nothing extra: it runs on this same Worker.
+
+- **Static files**: `public/app/` (plain HTML/CSS/JS, no build step), served by Workers Static Assets at `https://<worker>/app/`. Asset requests are free and don't count as Worker requests. `wrangler.jsonc`'s `assets` block sends `/api/*` to the Worker first; paths without a file (`/`, `/telegram`, `/ingest`, `/admin/setup`) fall through to the Worker as before. Don't put an `index.html` at the root of `public/`, or it would replace `GET /`.
+- **Auth**: every API call sends `Authorization: tma <Telegram.WebApp.initData>`. `src/miniapp/auth.ts` checks Telegram's HMAC-SHA256 signature with the bot token (constant-time) and rejects data older than 24 hours. The user is `user.id` from that signed data, which is also their chat id; no endpoint takes a user id from the URL or body. Invalid or missing data: `401 {"error":"unauthorized"}`.
+- **API** (`src/miniapp/api.ts`, JSON, `cache-control: no-store`):
+
+  | Endpoint | What it does |
+  |---|---|
+  | `GET /api/bootstrap` | user state, profile, taxonomy (levels, areas, regions with flags), saved/latest counts |
+  | `GET /api/explore?country=DE&level=&area=&funded=0&page=0` | 20 open postings per page; same SQL as `/explore` in chat |
+  | `GET /api/explore/counts?level=&area=&funded=0` | open postings per country for the country picker |
+  | `GET /api/saved`, `POST /api/saved {id}`, `DELETE /api/saved/:id` | saved postings (nearest deadline first) |
+  | `GET /api/latest` | last 30 postings sent to the user |
+  | `GET /api/postings/:id` | one posting with its details |
+  | `POST /api/hidden {id}` | "not relevant", same as 👎 |
+  | `PUT /api/profile {profile, digestMode}` | validate, normalize and save like the chat flow, finish onboarding, re-match; also sends the usual confirmation in chat |
+  | `PUT /api/paused {paused}` | pause or resume (onboarded users only) |
+
+  Errors: `400 {"error":"bad_request","message":"<Persian>"}`, `404 {"error":"not_found"}`, `405`.
+- **Launch points**: `/admin/setup` (run by the deploy workflow) sets the menu button next to the chat input ("🔎 برنامه") to `<worker>/app/`. The welcome and `/profile` messages get a "📱 باز کردن برنامه" button. The address is `MINI_APP_URL` if set, else derived from the Worker's own origin.
+- **Optional manual step**: in @BotFather → your bot → Bot Settings → Configure Mini App, set the URL to `https://<worker>/app/`. That adds a "Launch app" button to the bot's profile and enables `t.me/<bot>?startapp` links.
+- **Local check**: `npm run dev`, then open `http://localhost:8787/app/?mock=1` for the app with sample data, or call the API with initData signed with the token in `.dev.vars`.
+
 ## Free-plan limits that matter
 
 - 100,000 Worker requests per day. Each button tap is one request; each collector run makes about 8.
@@ -163,8 +188,10 @@ Until the Cloudflare secrets exist the workflow skips with a notice.
 
 ```
 src/
-  index.ts      routes: /telegram (webhook), /admin/setup, /ingest, /; cron handler
-  bot.ts        commands, buttons, onboarding flow, keyword parsing
+  index.ts      routes: /telegram (webhook), /admin/setup, /ingest, /api/* (Mini App), /; cron handler
+  bot.ts        commands, buttons, onboarding flow
+  profile.ts    profile rules shared by chat and Mini App: toggles, normalization, keywords
+  miniapp/      Mini App API (api.ts) and Telegram initData validation (auth.ts)
   screens.ts    text + keyboard for every step (pure functions)
   db.ts         D1 access: users, profiles
   ingest.ts     /ingest: validate, store, match, queue, source health
@@ -174,6 +201,7 @@ src/
   i18n/fa.ts    all Persian text, Persian dates and digits
   data/         levels, fields (Persian labels for collector codes), countries by region
   setup.ts      Telegram webhook/commands setup run from Cloudflare
+public/app/     Mini App static files (served by Workers Static Assets)
 migrations/     D1 schema
 scripts/        setup-telegram.ts (local alternative to /admin/setup), preview-digest.ts
 test/           Workers-runtime tests

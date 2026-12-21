@@ -1,8 +1,7 @@
 import { Bot, type Context, GrammyError } from "grammy";
 import type { BotFullInfo } from "grammy/types";
 
-import { EUROPE_REGIONS, REGIONS } from "./data/countries";
-import { FIELD_AREAS } from "./data/fields";
+import { EUROPE_REGIONS } from "./data/countries";
 import { LEVEL_CODES, type Level } from "./data/levels";
 import { type DigestMode, type Profile, type Step, Store, type User } from "./db";
 import type { Env } from "./env";
@@ -13,12 +12,12 @@ import { exploreCallback, regionsScreen } from "./explore";
 import { fa } from "./i18n/fa";
 import { todayUtc } from "./ingest";
 import { latestItems, latestScreen, markNotRelevant, savePosting, savedItems, savedScreen, unsave } from "./lists";
+import { parseKeywords, toggle, toggleArea, toggleField, toggleRegions } from "./profile";
 import * as S from "./screens";
 
 const NO_PREVIEW = { is_disabled: true };
 
-export const MAX_KEYWORDS = 20;
-const MAX_KEYWORD_LENGTH = 50;
+export { MAX_KEYWORDS } from "./profile";
 
 /** Onboarding order. Editing from /profile visits one step and returns. */
 export const STEPS: Step[] = [
@@ -33,8 +32,14 @@ export const STEPS: Step[] = [
 
 const HTML = { parse_mode: "HTML" as const };
 
-export function createBot(env: Env, botInfo?: BotFullInfo): Bot {
+export interface BotOptions {
+  /** Mini App address for the 📱 button; the button is left out when unknown. */
+  miniAppUrl?: string;
+}
+
+export function createBot(env: Env, botInfo?: BotFullInfo, options: BotOptions = {}): Bot {
   const bot = new Bot(env.TELEGRAM_BOT_TOKEN, { botInfo });
+  const app = options.miniAppUrl;
   const store = new Store(env.DB);
   const admins = new Set(adminIds(env));
 
@@ -50,11 +55,11 @@ export function createBot(env: Env, botInfo?: BotFullInfo): Bot {
     const user = await store.ensureUser(ctx.chat.id);
     if (user.onboarded) {
       await store.setStep(user.chatId, "done");
-      const s = S.profileScreen(user, await store.getProfile(user.chatId), fa.welcomeBack);
+      const s = S.profileScreen(user, await store.getProfile(user.chatId), fa.welcomeBack, app);
       await ctx.reply(s.text, { ...HTML, reply_markup: s.keyboard });
       return;
     }
-    const s = S.welcomeScreen();
+    const s = S.welcomeScreen(app);
     await ctx.reply(s.text, { ...HTML, reply_markup: s.keyboard });
   });
 
@@ -62,7 +67,7 @@ export function createBot(env: Env, botInfo?: BotFullInfo): Bot {
     const user = await store.getUser(ctx.chat.id);
     if (!user?.onboarded) return void (await ctx.reply(fa.notOnboarded));
     await store.setStep(user.chatId, "done");
-    const s = S.profileScreen(user, await store.getProfile(user.chatId));
+    const s = S.profileScreen(user, await store.getProfile(user.chatId), undefined, app);
     await ctx.reply(s.text, { ...HTML, reply_markup: s.keyboard });
   });
 
@@ -180,8 +185,8 @@ export function createBot(env: Env, botInfo?: BotFullInfo): Bot {
 
     const user = await store.ensureUser(chatId);
     const p = await store.getProfile(chatId);
-    const go = (step: Step) => showStep(ctx, store, user, p, step);
-    const next = (from: Step) => advance(ctx, store, user, p, from, "edit");
+    const go = (step: Step) => showStep(ctx, store, user, p, step, app);
+    const next = (from: Step) => advance(ctx, store, user, p, from, "edit", app);
     const alert = (text: string) => ctx.answerCallbackQuery({ text, show_alert: true });
 
     switch (action) {
@@ -298,7 +303,7 @@ export function createBot(env: Env, botInfo?: BotFullInfo): Bot {
       case "pz":
         user.paused = !user.paused;
         await store.setPaused(chatId, user.paused);
-        await show(ctx, S.profileScreen(user, p));
+        await show(ctx, S.profileScreen(user, p, undefined, app));
         break;
     }
     // Harmless if an alert above already answered: Telegram ignores the second one.
@@ -319,7 +324,7 @@ export function createBot(env: Env, botInfo?: BotFullInfo): Bot {
       else p.excludeKeywords = parsed.words;
       await store.saveProfile(user.chatId, p);
       await ctx.reply(fa.keywordsSaved(parsed.words), HTML);
-      await advance(ctx, store, user, p, user.step, "send");
+      await advance(ctx, store, user, p, user.step, "send", app);
       return;
     }
     await ctx.reply(user.onboarded ? fa.unknown : fa.useButtons);
@@ -334,7 +339,7 @@ export function createBot(env: Env, botInfo?: BotFullInfo): Bot {
 
 // --- flow ---------------------------------------------------------------------
 
-function screenFor(step: Step, user: User, p: Profile): S.Screen {
+function screenFor(step: Step, user: User, p: Profile, app?: string): S.Screen {
   switch (step) {
     case "levels":
       return S.levelsScreen(p);
@@ -351,12 +356,12 @@ function screenFor(step: Step, user: User, p: Profile): S.Screen {
     case "frequency":
       return S.frequencyScreen(user.editing ? user.digestMode : undefined);
     case "done":
-      return S.profileScreen(user, p);
+      return S.profileScreen(user, p, undefined, app);
   }
 }
 
-async function showStep(ctx: Context, store: Store, user: User, p: Profile, step: Step) {
-  await show(ctx, screenFor(step, user, p));
+async function showStep(ctx: Context, store: Store, user: User, p: Profile, step: Step, app?: string) {
+  await show(ctx, screenFor(step, user, p, app));
 }
 
 /** Moves past `from`: next onboarding step, or back to the profile when editing. */
@@ -367,6 +372,7 @@ async function advance(
   p: Profile,
   from: Step,
   mode: "edit" | "send",
+  app?: string,
 ) {
   const render = (s: { text: string; keyboard?: S.Screen["keyboard"] }) =>
     mode === "edit" ? edit(ctx, s) : send(ctx, s);
@@ -379,7 +385,7 @@ async function advance(
       from === "frequency"
         ? fa.saved
         : `${fa.saved}\n${fa.backfill(await store.rebuildQueue(user.chatId, p))}`;
-    await render(S.profileScreen(user, p, header));
+    await render(S.profileScreen(user, p, header, app));
     return;
   }
   const nextStep = STEPS[STEPS.indexOf(from) + 1];
@@ -391,7 +397,7 @@ async function advance(
     return;
   }
   await store.setStep(user.chatId, nextStep);
-  await render(screenFor(nextStep, user, p));
+  await render(screenFor(nextStep, user, p, app));
 }
 
 async function show(ctx: Context, s: S.Screen) {
@@ -416,59 +422,5 @@ async function send(ctx: Context, s: { text: string; keyboard?: S.Screen["keyboa
   await ctx.reply(s.text, { ...HTML, reply_markup: s.keyboard });
 }
 
-// --- pure helpers (exported for tests) ----------------------------------------
-
-export function toggle<T>(list: T[], item: T): T[] {
-  return list.includes(item) ? list.filter((x) => x !== item) : [...list, item];
-}
-
-/** Toggle one sub-field. An area code means "the whole area". */
-export function toggleField(fields: string[], code: string): string[] {
-  const area = FIELD_AREAS.find((a) => a.items.some((i) => i.code === code));
-  if (!area) return fields;
-  const subCodes = area.items.map((i) => i.code);
-  let next: string[];
-  if (fields.includes(area.code)) {
-    // Unticking one item of a whole area: keep the others.
-    next = [...fields.filter((f) => f !== area.code), ...subCodes.filter((c) => c !== code)];
-  } else {
-    next = toggle(fields, code);
-  }
-  if (subCodes.every((c) => next.includes(c))) {
-    next = [...next.filter((f) => !subCodes.includes(f)), area.code];
-  }
-  return next;
-}
-
-export function toggleArea(fields: string[], areaCode: string): string[] {
-  const area = FIELD_AREAS.find((a) => a.code === areaCode);
-  if (!area) return fields;
-  const related = new Set([area.code, ...area.items.map((i) => i.code)]);
-  const rest = fields.filter((f) => !related.has(f));
-  return fields.includes(area.code) ? rest : [...rest, area.code];
-}
-
-/** Select all countries of the given regions, or clear them if all are selected. */
-export function toggleRegions(countries: string[], regionCodes: string[]): string[] {
-  const codes = REGIONS.filter((r) => regionCodes.includes(r.code)).flatMap((r) =>
-    r.items.map((c) => c.code),
-  );
-  if (codes.every((c) => countries.includes(c))) return countries.filter((c) => !codes.includes(c));
-  return [...countries, ...codes.filter((c) => !countries.includes(c))];
-}
-
-export function parseKeywords(text: string): { words: string[] } | { error: string } {
-  // Persian keyboards type "،" and "؛" as separators; only real letters count as Persian.
-  if (/[؀-ۿ]/.test(text.replace(/[،؛]/g, ""))) return { error: fa.keywordsNotEnglish };
-  const words = [
-    ...new Set(
-      text
-        .split(/[,،;؛\n]+/)
-        .map((w) => w.trim().toLowerCase().replace(/\s+/g, " "))
-        .filter((w) => w.length > 0 && w.length <= MAX_KEYWORD_LENGTH),
-    ),
-  ];
-  if (!words.length) return { error: fa.keywordsEmpty };
-  if (words.length > MAX_KEYWORDS) return { error: fa.keywordsTooMany(MAX_KEYWORDS) };
-  return { words };
-}
+// Pure profile helpers live in ./profile (shared with the Mini App API); re-exported for tests.
+export { parseKeywords, toggle, toggleArea, toggleField, toggleRegions } from "./profile";

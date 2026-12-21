@@ -28,8 +28,8 @@ export interface ExploreScreen {
   keyboard?: InlineKeyboard;
 }
 
-const COUNTRY_CODES = new Set(REGIONS.flatMap((r) => r.items.map((c) => c.code)));
-const AREA_CODES = new Set(FIELD_AREAS.map((a) => a.code));
+export const COUNTRY_CODES: ReadonlySet<string> = new Set(REGIONS.flatMap((r) => r.items.map((c) => c.code)));
+export const AREA_CODES: ReadonlySet<string> = new Set(FIELD_AREAS.map((a) => a.code));
 
 /** "DE.phd.cs.1.0"; "-" stands for "any". */
 export function encodeState(s: ExploreState): string {
@@ -57,30 +57,51 @@ const withFilter = (s: ExploreState, over: Partial<ExploreState>): ExploreState 
 
 // --- queries ------------------------------------------------------------------
 
-const ITEM_COLUMNS =
+export const ITEM_COLUMNS =
   "p.id, p.url, p.title, p.institution, p.country, p.countries, p.level, p.funded, p.deadline, p.details";
 
+/** A posting's countries; an empty list falls back to its single `country`. */
+export const POSTING_COUNTRIES = `CASE WHEN p.countries = '[]' AND p.country IS NOT NULL
+                                      THEN json_array(p.country) ELSE p.countries END`;
+
 /**
+ * Every filter except the country: open, level, area, funding, not 👎'd.
  * Open = deadline today or later. Postings without a deadline count as open
  * only while recent (the same window the profile backfill uses), since old
  * ones are usually filled. Postings the user marked 👎 are left out.
+ * Binds: ?1 today, ?2 backfill window, ?4 level, ?5 area, ?6 funded only, ?7 chat id
+ * (?3 is the country list; see `binds`).
  */
-const WHERE = `
+export const FILTERS = `
   ((p.deadline IS NOT NULL AND p.deadline >= ?1)
     OR (p.deadline IS NULL AND p.first_seen_at >= datetime('now', ?2)))
-  AND EXISTS (SELECT 1 FROM json_each(CASE WHEN p.countries = '[]' AND p.country IS NOT NULL
-                                           THEN json_array(p.country) ELSE p.countries END) c
-              WHERE c.value IN (SELECT value FROM json_each(?3)))
   AND (?4 = '' OR EXISTS (SELECT 1 FROM json_each(p.level) l WHERE l.value = ?4))
   AND (?5 = '' OR EXISTS (SELECT 1 FROM json_each(p.fields) f
                           WHERE f.value IN ('all', ?5) OR f.value LIKE ?5 || '.%'))
   AND (?6 = 0 OR p.funded IS NULL OR p.funded = 1)
   AND NOT EXISTS (SELECT 1 FROM feedback fb WHERE fb.chat_id = ?7 AND fb.posting_id = p.id)`;
 
-function binds(s: ExploreState, chatId: number, today: string) {
+/** Open postings in one country (?3 = JSON list of the country, plus "EU" for European ones). */
+export const WHERE = `
+  EXISTS (SELECT 1 FROM json_each(${POSTING_COUNTRIES}) c
+          WHERE c.value IN (SELECT value FROM json_each(?3)))
+  AND ${FILTERS}`;
+
+/** Nearest deadline first, no deadline last. */
+export const ORDER = "p.deadline IS NULL, p.deadline, p.id DESC";
+
+export type ExploreFilters = Omit<ExploreState, "country" | "page">;
+
+/** Binds ?1-?7 for FILTERS with ?3 set to the given JSON list of country codes. */
+export function filterBinds(countries: string[], f: ExploreFilters, chatId: number, today: string) {
+  return [today, `-${BACKFILL_DAYS} days`, JSON.stringify(countries), f.level, f.area, f.fundedOnly ? 1 : 0, chatId];
+}
+
+/** Binds ?1-?7 for WHERE. */
+export function binds(s: ExploreState, chatId: number, today: string) {
   // "EU" (several European countries, not known which) shows under every European country.
   const countries = EUROPEAN_COUNTRIES.has(s.country) ? [s.country, EUROPE] : [s.country];
-  return [today, `-${BACKFILL_DAYS} days`, JSON.stringify(countries), s.level, s.area, s.fundedOnly ? 1 : 0, chatId];
+  return filterBinds(countries, s, chatId, today);
 }
 
 export async function countOpen(db: D1Database, s: ExploreState, chatId: number, today: string): Promise<number> {
@@ -97,16 +118,37 @@ export async function openPage(
   s: ExploreState,
   chatId: number,
   today: string,
+  pageSize = ITEMS_PER_MESSAGE,
 ): Promise<(DigestItem & { id: number })[]> {
   const { results } = await db
-    .prepare(
-      `SELECT ${ITEM_COLUMNS} FROM postings p WHERE ${WHERE}
-       ORDER BY p.deadline IS NULL, p.deadline, p.id DESC
-       LIMIT ${ITEMS_PER_MESSAGE} OFFSET ?8`,
-    )
-    .bind(...binds(s, chatId, today), s.page * ITEMS_PER_MESSAGE)
+    .prepare(`SELECT ${ITEM_COLUMNS} FROM postings p WHERE ${WHERE} ORDER BY ${ORDER} LIMIT ?8 OFFSET ?9`)
+    .bind(...binds(s, chatId, today), pageSize, s.page * pageSize)
     .all<DigestItem & { id: number }>();
   return results;
+}
+
+/**
+ * Open postings per country code for the same filters, in one scan. A posting
+ * tagged "EU" counts once for every European country, and a posting is
+ * counted once per country even if it is also tagged "EU".
+ */
+export async function countOpenByCountry(
+  db: D1Database,
+  f: ExploreFilters,
+  chatId: number,
+  today: string,
+): Promise<Record<string, number>> {
+  const { results } = await db
+    .prepare(
+      `SELECT k.value AS code, COUNT(DISTINCT p.id) AS n
+       FROM postings p, json_each(${POSTING_COUNTRIES}) c,
+            json_each(CASE WHEN c.value = '${EUROPE}' THEN ?8 ELSE json_array(c.value) END) k
+       WHERE k.value IN (SELECT value FROM json_each(?3)) AND ${FILTERS}
+       GROUP BY k.value`,
+    )
+    .bind(...filterBinds([...COUNTRY_CODES], f, chatId, today), JSON.stringify([...EUROPEAN_COUNTRIES]))
+    .all<{ code: string; n: number }>();
+  return Object.fromEntries(results.map((r) => [r.code, r.n]));
 }
 
 // --- screens (pure) -----------------------------------------------------------

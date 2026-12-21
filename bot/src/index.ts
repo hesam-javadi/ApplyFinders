@@ -6,16 +6,22 @@ import type { BotFullInfo } from "grammy/types";
 import { createBot } from "./bot";
 import { MAX_MESSAGES_PER_RUN, type SendFn, cleanup, sendDigests } from "./digest";
 import { sendReminders } from "./reminders";
-import type { Env } from "./env";
+import { type Env, miniAppUrl } from "./env";
 import { handleIngest } from "./ingest";
+import { handleApi } from "./miniapp/api";
 import { handleSetup } from "./setup";
 
 // Cached per isolate so getMe runs once per cold start, not per update.
 let botInfo: BotFullInfo | undefined;
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
+
+    // Mini App API (the app's static files under /app/ are served by Workers Static Assets).
+    if (url.pathname.startsWith("/api/")) {
+      return handleApi(request, env, ctx, { miniAppUrl: miniAppUrl(env, request.url) });
+    }
 
     if (url.pathname === "/telegram" && request.method === "POST") {
       // Without a secret, anyone could post fake updates; refuse to run.
@@ -23,7 +29,7 @@ export default {
         return new Response("bot not configured", { status: 500 });
       }
       if (!botInfo && env.BOT_INFO) botInfo = JSON.parse(env.BOT_INFO) as BotFullInfo;
-      const bot = createBot(env, botInfo);
+      const bot = createBot(env, botInfo, { miniAppUrl: miniAppUrl(env, request.url) });
       if (!botInfo) {
         await bot.init();
         botInfo = bot.botInfo;
