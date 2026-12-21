@@ -10,4 +10,18 @@ export interface Env {
   TELEGRAM_API_ROOT?: string;
   /** Optional JSON of getMe's result; saves one Telegram API call per cold start. */
   BOT_INFO?: string;
+  /**
+   * Optional Mini App address (e.g. "https://applyfinders-bot.<you>.workers.dev/app/").
+   * When unset, it is derived from the request's origin.
+   */
+  MINI_APP_URL?: string;
+}
+
+/** The Mini App's address: MINI_APP_URL, else "<origin>/app/" of a request that reached this Worker. */
+export function miniAppUrl(env: Pick<Env, "MINI_APP_URL">, requestUrl?: string): string | undefined {
+  if (env.MINI_APP_URL) return env.MINI_APP_URL;
+  if (!requestUrl) return undefined;
+  const origin = new URL(requestUrl).origin;
+  // Telegram only opens Mini Apps over HTTPS.
+  return origin.startsWith("https://") ? `${origin}/app/` : undefined;
 }

@@ -48,15 +48,17 @@ export async function savedItems(db: D1Database, chatId: number, limit = ITEMS_P
   return { items: results, total: total?.n ?? 0 };
 }
 
-/** The most recent postings sent to this user. */
+/** The most recent postings sent to this user, with whether each is saved. */
 export async function latestItems(db: D1Database, chatId: number, limit = ITEMS_PER_MESSAGE) {
   const { results } = await db
     .prepare(
-      `SELECT ${ITEM_COLUMNS} FROM sent_log s JOIN postings p ON p.id = s.posting_id
+      `SELECT ${ITEM_COLUMNS}, (sv.posting_id IS NOT NULL) AS saved
+       FROM sent_log s JOIN postings p ON p.id = s.posting_id
+       LEFT JOIN saved sv ON sv.chat_id = s.chat_id AND sv.posting_id = p.id
        WHERE s.chat_id = ? ORDER BY s.sent_at DESC, p.id DESC LIMIT ?`,
     )
     .bind(chatId, limit)
-    .all<DigestItem & { id: number }>();
+    .all<DigestItem & { id: number; saved: number }>();
   return results;
 }
 

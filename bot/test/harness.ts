@@ -3,7 +3,7 @@
 import { env } from "cloudflare:test";
 import type { BotFullInfo } from "grammy/types";
 
-import { createBot } from "../src/bot";
+import { type BotOptions, createBot } from "../src/bot";
 
 export interface ApiCall {
   method: string;
@@ -12,8 +12,8 @@ export interface ApiCall {
 
 let updateId = 1;
 
-export function makeHarness(chatId = 111) {
-  const bot = createBot(env, JSON.parse(env.BOT_INFO!) as BotFullInfo);
+export function makeHarness(chatId = 111, options: BotOptions = {}) {
+  const bot = createBot(env, JSON.parse(env.BOT_INFO!) as BotFullInfo, options);
   const calls: ApiCall[] = [];
   bot.api.config.use(async (_prev, method, payload) => {
     calls.push({ method, payload: payload as Record<string, any> });
