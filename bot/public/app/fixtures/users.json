@@ -1,0 +1,41 @@
+{
+  "default": {
+    "user": { "onboarded": true, "paused": false, "digestMode": "daily" },
+    "profile": {
+      "levels": ["phd", "masters", "scholarship"],
+      "fields": ["cs", "hum.music", "hum.graphic"],
+      "keywords": ["machine learning", "sound design"],
+      "excludeKeywords": ["part-time"],
+      "countries": ["DE", "AT", "CH", "SE", "NO", "DK", "FI", "IS", "CA"],
+      "fundedOnly": true
+    },
+    "saved": [101, 102, 103, 108, 106],
+    "latest": [107, 105, 104, 101, 110, 111, 112, 113, 114, 115, 116, 117]
+  },
+  "empty": {
+    "user": { "onboarded": true, "paused": true, "digestMode": "weekly" },
+    "profile": {
+      "levels": ["postdoc"],
+      "fields": [],
+      "keywords": ["musicology"],
+      "excludeKeywords": [],
+      "countries": [],
+      "fundedOnly": false
+    },
+    "saved": [],
+    "latest": []
+  },
+  "new": {
+    "user": { "onboarded": false, "paused": false, "digestMode": "instant" },
+    "profile": {
+      "levels": [],
+      "fields": [],
+      "keywords": [],
+      "excludeKeywords": [],
+      "countries": [],
+      "fundedOnly": false
+    },
+    "saved": [],
+    "latest": []
+  }
+}

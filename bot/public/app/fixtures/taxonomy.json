@@ -1,0 +1,825 @@
+{
+ "levels": [
+  {
+   "code": "masters",
+   "fa": "کارشناسی ارشد"
+  },
+  {
+   "code": "phd",
+   "fa": "دکتری"
+  },
+  {
+   "code": "postdoc",
+   "fa": "پسادکتری"
+  },
+  {
+   "code": "ra",
+   "fa": "دستیار پژوهشی"
+  },
+  {
+   "code": "faculty",
+   "fa": "هیئت علمی و مدرس"
+  },
+  {
+   "code": "scholarship",
+   "fa": "بورسیه تحصیلی"
+  }
+ ],
+ "areas": [
+  {
+   "code": "cs",
+   "fa": "علوم کامپیوتر",
+   "items": [
+    {
+     "code": "cs.ml",
+     "fa": "یادگیری ماشین و هوش مصنوعی"
+    },
+    {
+     "code": "cs.cv",
+     "fa": "بینایی ماشین و پردازش تصویر"
+    },
+    {
+     "code": "cs.nlp",
+     "fa": "پردازش زبان طبیعی"
+    },
+    {
+     "code": "cs.robotics",
+     "fa": "رباتیک"
+    },
+    {
+     "code": "cs.security",
+     "fa": "امنیت سایبری و رمزنگاری"
+    },
+    {
+     "code": "cs.systems",
+     "fa": "سیستم‌ها و محاسبات توزیع‌شده"
+    },
+    {
+     "code": "cs.data",
+     "fa": "علم داده و پایگاه داده"
+    },
+    {
+     "code": "cs.hci",
+     "fa": "تعامل انسان و کامپیوتر"
+    },
+    {
+     "code": "cs.theory",
+     "fa": "الگوریتم و نظریه محاسبات"
+    },
+    {
+     "code": "cs.se",
+     "fa": "مهندسی نرم‌افزار"
+    },
+    {
+     "code": "cs.quantum",
+     "fa": "محاسبات کوانتومی"
+    }
+   ]
+  },
+  {
+   "code": "eng",
+   "fa": "مهندسی",
+   "items": [
+    {
+     "code": "eng.electrical",
+     "fa": "برق و الکترونیک"
+    },
+    {
+     "code": "eng.power",
+     "fa": "قدرت و سیستم‌های قدرت"
+    },
+    {
+     "code": "eng.telecom",
+     "fa": "مخابرات و ارتباطات بی‌سیم"
+    },
+    {
+     "code": "eng.signal",
+     "fa": "پردازش سیگنال و فوتونیک"
+    },
+    {
+     "code": "eng.mechanical",
+     "fa": "مکانیک"
+    },
+    {
+     "code": "eng.industrial",
+     "fa": "مهندسی صنایع و تولید"
+    },
+    {
+     "code": "eng.automotive",
+     "fa": "خودرو"
+    },
+    {
+     "code": "eng.civil",
+     "fa": "عمران"
+    },
+    {
+     "code": "eng.transport",
+     "fa": "مهندسی حمل‌ونقل"
+    },
+    {
+     "code": "eng.chemical",
+     "fa": "مهندسی شیمی"
+    },
+    {
+     "code": "eng.materials",
+     "fa": "مواد و متالورژی"
+    },
+    {
+     "code": "eng.aero",
+     "fa": "هوافضا"
+    },
+    {
+     "code": "eng.biomedical",
+     "fa": "مهندسی پزشکی"
+    },
+    {
+     "code": "eng.energy",
+     "fa": "انرژی و انرژی‌های تجدیدپذیر"
+    },
+    {
+     "code": "eng.control",
+     "fa": "کنترل و اتوماسیون"
+    }
+   ]
+  },
+  {
+   "code": "phys",
+   "fa": "فیزیک و نجوم",
+   "items": [
+    {
+     "code": "phys.astro",
+     "fa": "نجوم و اخترفیزیک"
+    },
+    {
+     "code": "phys.condensed",
+     "fa": "ماده چگال"
+    },
+    {
+     "code": "phys.quantum",
+     "fa": "فیزیک کوانتومی"
+    },
+    {
+     "code": "phys.particle",
+     "fa": "فیزیک ذرات و هسته‌ای"
+    },
+    {
+     "code": "phys.optics",
+     "fa": "اپتیک و لیزر"
+    }
+   ]
+  },
+  {
+   "code": "chem",
+   "fa": "شیمی",
+   "items": [
+    {
+     "code": "chem.organic",
+     "fa": "شیمی آلی"
+    },
+    {
+     "code": "chem.inorganic",
+     "fa": "شیمی معدنی"
+    },
+    {
+     "code": "chem.physical",
+     "fa": "شیمی فیزیک و محاسباتی"
+    },
+    {
+     "code": "chem.analytical",
+     "fa": "شیمی تجزیه"
+    }
+   ]
+  },
+  {
+   "code": "math",
+   "fa": "ریاضی و آمار",
+   "items": [
+    {
+     "code": "math.pure",
+     "fa": "ریاضی محض"
+    },
+    {
+     "code": "math.applied",
+     "fa": "ریاضی کاربردی و بهینه‌سازی"
+    },
+    {
+     "code": "math.stats",
+     "fa": "آمار و احتمال"
+    }
+   ]
+  },
+  {
+   "code": "bio",
+   "fa": "زیست‌شناسی و علوم زیستی",
+   "items": [
+    {
+     "code": "bio.molecular",
+     "fa": "زیست مولکولی و سلولی"
+    },
+    {
+     "code": "bio.genetics",
+     "fa": "ژنتیک و ژنومیک"
+    },
+    {
+     "code": "bio.micro",
+     "fa": "میکروبیولوژی و ایمنی‌شناسی"
+    },
+    {
+     "code": "bio.eco",
+     "fa": "بوم‌شناسی، تکامل و جانورشناسی"
+    },
+    {
+     "code": "bio.plant",
+     "fa": "زیست‌شناسی گیاهی"
+    },
+    {
+     "code": "bio.marine",
+     "fa": "زیست‌شناسی دریا"
+    },
+    {
+     "code": "bio.neuro",
+     "fa": "علوم اعصاب"
+    },
+    {
+     "code": "bio.compbio",
+     "fa": "بیوانفورماتیک"
+    },
+    {
+     "code": "bio.biotech",
+     "fa": "زیست‌فناوری"
+    }
+   ]
+  },
+  {
+   "code": "med",
+   "fa": "پزشکی و سلامت",
+   "items": [
+    {
+     "code": "med.clinical",
+     "fa": "پژوهش بالینی و پزشکی عمومی"
+    },
+    {
+     "code": "med.oncology",
+     "fa": "سرطان‌شناسی (انکولوژی)"
+    },
+    {
+     "code": "med.cardio",
+     "fa": "قلب و عروق"
+    },
+    {
+     "code": "med.surgery",
+     "fa": "جراحی و بیهوشی"
+    },
+    {
+     "code": "med.imaging",
+     "fa": "رادیولوژی و تصویربرداری پزشکی"
+    },
+    {
+     "code": "med.psychiatry",
+     "fa": "روان‌پزشکی و سلامت روان"
+    },
+    {
+     "code": "med.public",
+     "fa": "سلامت عمومی و اپیدمیولوژی"
+    },
+    {
+     "code": "med.pharma",
+     "fa": "داروسازی"
+    },
+    {
+     "code": "med.nursing",
+     "fa": "پرستاری و مامایی"
+    },
+    {
+     "code": "med.rehab",
+     "fa": "فیزیوتراپی و توانبخشی"
+    },
+    {
+     "code": "med.dentistry",
+     "fa": "دندان‌پزشکی"
+    },
+    {
+     "code": "med.vet",
+     "fa": "دامپزشکی"
+    }
+   ]
+  },
+  {
+   "code": "earth",
+   "fa": "علوم زمین و محیط زیست",
+   "items": [
+    {
+     "code": "earth.climate",
+     "fa": "اقلیم و هواشناسی"
+    },
+    {
+     "code": "earth.ocean",
+     "fa": "اقیانوس‌شناسی و علوم دریایی"
+    },
+    {
+     "code": "earth.geo",
+     "fa": "زمین‌شناسی و ژئوفیزیک"
+    },
+    {
+     "code": "earth.env",
+     "fa": "محیط زیست و پایداری"
+    },
+    {
+     "code": "earth.water",
+     "fa": "منابع آب"
+    },
+    {
+     "code": "earth.agri",
+     "fa": "کشاورزی و علوم دامی"
+    },
+    {
+     "code": "earth.food",
+     "fa": "علوم و صنایع غذایی و تغذیه"
+    },
+    {
+     "code": "earth.forest",
+     "fa": "جنگل‌داری و شیلات"
+    }
+   ]
+  },
+  {
+   "code": "econ",
+   "fa": "اقتصاد و مدیریت",
+   "items": [
+    {
+     "code": "econ.econ",
+     "fa": "اقتصاد"
+    },
+    {
+     "code": "econ.finance",
+     "fa": "مالی و بانکداری"
+    },
+    {
+     "code": "econ.accounting",
+     "fa": "حسابداری"
+    },
+    {
+     "code": "econ.mgmt",
+     "fa": "مدیریت و سازمان"
+    },
+    {
+     "code": "econ.marketing",
+     "fa": "بازاریابی"
+    },
+    {
+     "code": "econ.entre",
+     "fa": "کارآفرینی و مدیریت نوآوری"
+    },
+    {
+     "code": "econ.scm",
+     "fa": "زنجیره تأمین و لجستیک"
+    }
+   ]
+  },
+  {
+   "code": "social",
+   "fa": "علوم اجتماعی",
+   "items": [
+    {
+     "code": "social.psych",
+     "fa": "روان‌شناسی"
+    },
+    {
+     "code": "social.soc",
+     "fa": "جامعه‌شناسی"
+    },
+    {
+     "code": "social.anthro",
+     "fa": "مردم‌شناسی"
+    },
+    {
+     "code": "social.work",
+     "fa": "مددکاری اجتماعی"
+    },
+    {
+     "code": "social.crim",
+     "fa": "جرم‌شناسی"
+    },
+    {
+     "code": "social.pol",
+     "fa": "علوم سیاسی"
+    },
+    {
+     "code": "social.ir",
+     "fa": "روابط بین‌الملل و مطالعات صلح"
+    },
+    {
+     "code": "social.policy",
+     "fa": "سیاست‌گذاری و مدیریت دولتی"
+    },
+    {
+     "code": "social.edu",
+     "fa": "علوم تربیتی"
+    },
+    {
+     "code": "social.geo",
+     "fa": "جغرافیای انسانی"
+    },
+    {
+     "code": "social.urban",
+     "fa": "شهرسازی و برنامه‌ریزی شهری"
+    },
+    {
+     "code": "social.comm",
+     "fa": "ارتباطات و رسانه"
+    }
+   ]
+  },
+  {
+   "code": "hum",
+   "fa": "علوم انسانی و هنر",
+   "items": [
+    {
+     "code": "hum.history",
+     "fa": "تاریخ"
+    },
+    {
+     "code": "hum.archaeology",
+     "fa": "باستان‌شناسی"
+    },
+    {
+     "code": "hum.philosophy",
+     "fa": "فلسفه و اخلاق"
+    },
+    {
+     "code": "hum.religion",
+     "fa": "الهیات و ادیان"
+    },
+    {
+     "code": "hum.lang",
+     "fa": "زبان‌شناسی و زبان‌ها"
+    },
+    {
+     "code": "hum.literature",
+     "fa": "ادبیات"
+    },
+    {
+     "code": "hum.translation",
+     "fa": "مترجمی"
+    },
+    {
+     "code": "hum.arts",
+     "fa": "هنرهای تجسمی و عکاسی"
+    },
+    {
+     "code": "hum.arch",
+     "fa": "معماری و معماری منظر"
+    },
+    {
+     "code": "hum.design",
+     "fa": "طراحی صنعتی و طراحی محصول"
+    },
+    {
+     "code": "hum.graphic",
+     "fa": "طراحی گرافیک، ارتباط تصویری و تعامل"
+    },
+    {
+     "code": "hum.fashion",
+     "fa": "طراحی مد، پارچه و داخلی"
+    },
+    {
+     "code": "hum.music",
+     "fa": "موسیقی"
+    },
+    {
+     "code": "hum.film",
+     "fa": "سینما، تئاتر و هنرهای نمایشی"
+    },
+    {
+     "code": "hum.arthistory",
+     "fa": "تاریخ هنر و موزه‌داری"
+    }
+   ]
+  },
+  {
+   "code": "law",
+   "fa": "حقوق",
+   "items": [
+    {
+     "code": "law.law",
+     "fa": "حقوق (عمومی)"
+    },
+    {
+     "code": "law.intl",
+     "fa": "حقوق بین‌الملل و حقوق بشر"
+    },
+    {
+     "code": "law.business",
+     "fa": "حقوق تجارت و شرکت‌ها"
+    },
+    {
+     "code": "law.criminal",
+     "fa": "حقوق جزا"
+    }
+   ]
+  }
+ ],
+ "regions": [
+  {
+   "code": "nordic",
+   "fa": "کشورهای شمال اروپا",
+   "items": [
+    {
+     "code": "SE",
+     "fa": "سوئد",
+     "flag": "🇸🇪"
+    },
+    {
+     "code": "NO",
+     "fa": "نروژ",
+     "flag": "🇳🇴"
+    },
+    {
+     "code": "DK",
+     "fa": "دانمارک",
+     "flag": "🇩🇰"
+    },
+    {
+     "code": "FI",
+     "fa": "فنلاند",
+     "flag": "🇫🇮"
+    },
+    {
+     "code": "IS",
+     "fa": "ایسلند",
+     "flag": "🇮🇸"
+    }
+   ]
+  },
+  {
+   "code": "dach",
+   "fa": "آلمان، اتریش و سوئیس",
+   "items": [
+    {
+     "code": "DE",
+     "fa": "آلمان",
+     "flag": "🇩🇪"
+    },
+    {
+     "code": "AT",
+     "fa": "اتریش",
+     "flag": "🇦🇹"
+    },
+    {
+     "code": "CH",
+     "fa": "سوئیس",
+     "flag": "🇨🇭"
+    }
+   ]
+  },
+  {
+   "code": "west",
+   "fa": "هلند، بلژیک و فرانسه",
+   "items": [
+    {
+     "code": "NL",
+     "fa": "هلند",
+     "flag": "🇳🇱"
+    },
+    {
+     "code": "BE",
+     "fa": "بلژیک",
+     "flag": "🇧🇪"
+    },
+    {
+     "code": "LU",
+     "fa": "لوکزامبورگ",
+     "flag": "🇱🇺"
+    },
+    {
+     "code": "FR",
+     "fa": "فرانسه",
+     "flag": "🇫🇷"
+    }
+   ]
+  },
+  {
+   "code": "ukie",
+   "fa": "بریتانیا و ایرلند",
+   "items": [
+    {
+     "code": "GB",
+     "fa": "بریتانیا",
+     "flag": "🇬🇧"
+    },
+    {
+     "code": "IE",
+     "fa": "ایرلند",
+     "flag": "🇮🇪"
+    }
+   ]
+  },
+  {
+   "code": "south",
+   "fa": "جنوب اروپا",
+   "items": [
+    {
+     "code": "IT",
+     "fa": "ایتالیا",
+     "flag": "🇮🇹"
+    },
+    {
+     "code": "ES",
+     "fa": "اسپانیا",
+     "flag": "🇪🇸"
+    },
+    {
+     "code": "PT",
+     "fa": "پرتغال",
+     "flag": "🇵🇹"
+    },
+    {
+     "code": "GR",
+     "fa": "یونان",
+     "flag": "🇬🇷"
+    },
+    {
+     "code": "CY",
+     "fa": "قبرس",
+     "flag": "🇨🇾"
+    },
+    {
+     "code": "MT",
+     "fa": "مالت",
+     "flag": "🇲🇹"
+    }
+   ]
+  },
+  {
+   "code": "east",
+   "fa": "اروپای مرکزی و شرقی",
+   "items": [
+    {
+     "code": "PL",
+     "fa": "لهستان",
+     "flag": "🇵🇱"
+    },
+    {
+     "code": "CZ",
+     "fa": "جمهوری چک",
+     "flag": "🇨🇿"
+    },
+    {
+     "code": "SK",
+     "fa": "اسلواکی",
+     "flag": "🇸🇰"
+    },
+    {
+     "code": "HU",
+     "fa": "مجارستان",
+     "flag": "🇭🇺"
+    },
+    {
+     "code": "SI",
+     "fa": "اسلوونی",
+     "flag": "🇸🇮"
+    },
+    {
+     "code": "HR",
+     "fa": "کرواسی",
+     "flag": "🇭🇷"
+    },
+    {
+     "code": "EE",
+     "fa": "استونی",
+     "flag": "🇪🇪"
+    },
+    {
+     "code": "LV",
+     "fa": "لتونی",
+     "flag": "🇱🇻"
+    },
+    {
+     "code": "LT",
+     "fa": "لیتوانی",
+     "flag": "🇱🇹"
+    },
+    {
+     "code": "RO",
+     "fa": "رومانی",
+     "flag": "🇷🇴"
+    },
+    {
+     "code": "BG",
+     "fa": "بلغارستان",
+     "flag": "🇧🇬"
+    }
+   ]
+  },
+  {
+   "code": "na",
+   "fa": "آمریکای شمالی",
+   "items": [
+    {
+     "code": "US",
+     "fa": "آمریکا",
+     "flag": "🇺🇸"
+    },
+    {
+     "code": "CA",
+     "fa": "کانادا",
+     "flag": "🇨🇦"
+    }
+   ]
+  },
+  {
+   "code": "apac",
+   "fa": "آسیا و اقیانوسیه",
+   "items": [
+    {
+     "code": "AU",
+     "fa": "استرالیا",
+     "flag": "🇦🇺"
+    },
+    {
+     "code": "NZ",
+     "fa": "نیوزیلند",
+     "flag": "🇳🇿"
+    },
+    {
+     "code": "JP",
+     "fa": "ژاپن",
+     "flag": "🇯🇵"
+    },
+    {
+     "code": "KR",
+     "fa": "کره جنوبی",
+     "flag": "🇰🇷"
+    },
+    {
+     "code": "CN",
+     "fa": "چین",
+     "flag": "🇨🇳"
+    },
+    {
+     "code": "HK",
+     "fa": "هنگ‌کنگ",
+     "flag": "🇭🇰"
+    },
+    {
+     "code": "TW",
+     "fa": "تایوان",
+     "flag": "🇹🇼"
+    },
+    {
+     "code": "SG",
+     "fa": "سنگاپور",
+     "flag": "🇸🇬"
+    },
+    {
+     "code": "MY",
+     "fa": "مالزی",
+     "flag": "🇲🇾"
+    }
+   ]
+  },
+  {
+   "code": "me",
+   "fa": "ترکیه و خاورمیانه",
+   "items": [
+    {
+     "code": "TR",
+     "fa": "ترکیه",
+     "flag": "🇹🇷"
+    },
+    {
+     "code": "AE",
+     "fa": "امارات",
+     "flag": "🇦🇪"
+    },
+    {
+     "code": "QA",
+     "fa": "قطر",
+     "flag": "🇶🇦"
+    },
+    {
+     "code": "SA",
+     "fa": "عربستان",
+     "flag": "🇸🇦"
+    },
+    {
+     "code": "OM",
+     "fa": "عمان",
+     "flag": "🇴🇲"
+    }
+   ]
+  }
+ ],
+ "europeRegions": [
+  "nordic",
+  "dach",
+  "west",
+  "ukie",
+  "south",
+  "east"
+ ],
+ "limits": {
+  "maxKeywords": 20,
+  "maxKeywordLength": 50
+ }
+}

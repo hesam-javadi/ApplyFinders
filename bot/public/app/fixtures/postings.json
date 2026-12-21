@@ -1,0 +1,1448 @@
+[
+ {
+  "id": 101,
+  "url": "https://example.org/postings/101",
+  "title": "Fully Funded PhD Position in Machine Learning for Climate-Resilient Energy Systems: Probabilistic Forecasting, Uncertainty Quantification and Decision Support under Extreme Weather Scenarios (Doctoral Researcher, 4 years, 100% TV-L E13)",
+  "institution": "Karlsruhe Institute of Technology (KIT), Institute for Automation and Applied Informatics",
+  "countries": [
+   "DE"
+  ],
+  "levels": [
+   "phd"
+  ],
+  "funded": true,
+  "deadlineInDays": 3,
+  "fields": [
+   "cs.ml",
+   "eng.energy"
+  ],
+  "details": {
+   "funding": "Salary according to TV-L E13 (100%), approx. €4,200 gross per month, for 4 years.",
+   "requirements": "Master's degree in computer science, electrical engineering, mathematics or a related field. Strong Python skills; experience with PyTorch is a plus.",
+   "language": "Excellent English (C1). German is not required.",
+   "eligibility": "Open to applicants of all nationalities.",
+   "how_to_apply": "Send CV, transcripts, a one-page motivation letter and two reference contacts via the KIT online portal, reference 1234/2026.",
+   "start": "As soon as possible, no later than April 2027",
+   "duration": "4 years"
+  }
+ },
+ {
+  "id": 102,
+  "url": "https://example.org/postings/102",
+  "title": "Master's Scholarship: Erasmus Mundus Joint Master in Data Science (EMJMD)",
+  "institution": "Consortium of European universities",
+  "countries": [
+   "EU"
+  ],
+  "levels": [
+   "masters",
+   "scholarship"
+  ],
+  "funded": true,
+  "deadlineInDays": 0,
+  "fields": [
+   "cs.data",
+   "math.stats"
+  ],
+  "details": {
+   "funding": "€1,400 per month living allowance plus travel and installation costs.",
+   "tuition": "Tuition waived for scholarship holders.",
+   "deadline_note": "Applications close at 23:59 CET."
+  }
+ },
+ {
+  "id": 103,
+  "url": "https://example.org/postings/103",
+  "title": "Postdoctoral Researcher in Computational Musicology",
+  "institution": "Universität Wien",
+  "countries": [
+   "AT"
+  ],
+  "levels": [
+   "postdoc"
+  ],
+  "funded": null,
+  "deadlineInDays": null,
+  "fields": [
+   "hum.music",
+   "cs.data"
+  ],
+  "details": {}
+ },
+ {
+  "id": 104,
+  "url": "https://example.org/postings/104",
+  "title": "Research Assistant – Sustainable Urban Mobility (part-time 50%)",
+  "institution": null,
+  "countries": [
+   "NL",
+   "BE",
+   "DE",
+   "FR"
+  ],
+  "levels": [
+   "ra"
+  ],
+  "funded": false,
+  "deadlineInDays": 12,
+  "fields": [
+   "eng.transport",
+   "social.urban"
+  ],
+  "details": {
+   "requirements": "MSc in transport engineering or urban planning.",
+   "duration": "18 months",
+   "how_to_apply": "Apply via the university's e-recruitment system."
+  }
+ },
+ {
+  "id": 105,
+  "url": "https://example.org/postings/105",
+  "title": "Lecturer in Graphic Design and Visual Communication",
+  "institution": "Glasgow School of Art",
+  "countries": [
+   "GB"
+  ],
+  "levels": [
+   "faculty"
+  ],
+  "funded": true,
+  "deadlineInDays": 7,
+  "fields": [
+   "hum.graphic"
+  ],
+  "details": {
+   "funding": "£45,000 – £52,000 per annum",
+   "start": "September 2027"
+  }
+ },
+ {
+  "id": 106,
+  "url": "https://example.org/postings/106",
+  "title": "دکتری مهندسی برق — Doctoral position in Power Electronics",
+  "institution": "Aalto University",
+  "countries": [
+   "FI"
+  ],
+  "levels": [
+   "phd"
+  ],
+  "funded": true,
+  "deadlineInDays": 30,
+  "fields": [
+   "eng.power"
+  ],
+  "details": {
+   "funding": "Starting salary €2,900/month",
+   "language": "English B2 or higher (IELTS 6.5 / TOEFL iBT 92)"
+  }
+ },
+ {
+  "id": 107,
+  "url": "https://example.org/postings/107",
+  "title": "PhD Scholarships in Marine Biology (3 positions)",
+  "institution": "University of Bergen",
+  "countries": [
+   "NO",
+   "EU"
+  ],
+  "levels": [
+   "phd",
+   "scholarship"
+  ],
+  "funded": true,
+  "deadlineInDays": 45,
+  "fields": [
+   "bio.marine"
+  ],
+  "details": {
+   "eligibility": "EU and non-EU applicants."
+  }
+ },
+ {
+  "id": 108,
+  "url": "https://example.org/postings/108",
+  "title": "Expired posting kept in saved list",
+  "institution": "TU Delft",
+  "countries": [
+   "NL"
+  ],
+  "levels": [
+   "phd"
+  ],
+  "funded": true,
+  "deadlineInDays": -5,
+  "fields": [
+   "eng.civil"
+  ],
+  "details": {}
+ },
+ {
+  "id": 109,
+  "url": "https://example.org/postings/109",
+  "title": "PhD Position in Robot Learning and Manipulation",
+  "institution": "TU München",
+  "countries": [
+   "DE"
+  ],
+  "levels": [
+   "phd"
+  ],
+  "funded": true,
+  "deadlineInDays": 2,
+  "fields": [
+   "cs.robotics",
+   "cs.ml"
+  ],
+  "details": {}
+ },
+ {
+  "id": 110,
+  "url": "https://example.org/postings/110",
+  "title": "Postdoctoral Researcher in Natural Language Processing for Low-Resource Languages",
+  "institution": "RWTH Aachen University",
+  "countries": [
+   "DE"
+  ],
+  "levels": [
+   "postdoc"
+  ],
+  "funded": true,
+  "deadlineInDays": 9,
+  "fields": [
+   "cs.nlp"
+  ],
+  "details": {
+   "funding": "Fully funded for 3 years, including tuition and a monthly stipend.",
+   "requirements": "A relevant degree and strong analytical skills.",
+   "how_to_apply": "Apply online with CV, cover letter and transcripts."
+  }
+ },
+ {
+  "id": 111,
+  "url": "https://example.org/postings/111",
+  "title": "Master's Scholarship in Battery Materials and Electrochemistry",
+  "institution": "Universität Heidelberg",
+  "countries": [
+   "DE"
+  ],
+  "levels": [
+   "masters",
+   "scholarship"
+  ],
+  "funded": null,
+  "deadlineInDays": 16,
+  "fields": [
+   "eng.materials",
+   "chem.physical"
+  ],
+  "details": {
+   "funding": "Salary according to the collective agreement.",
+   "requirements": "A relevant degree and strong analytical skills.",
+   "how_to_apply": "Apply online with CV, cover letter and transcripts."
+  }
+ },
+ {
+  "id": 112,
+  "url": "https://example.org/postings/112",
+  "title": "Research Assistant in Computer Vision for Medical Imaging",
+  "institution": "Max Planck Institute for Intelligent Systems",
+  "countries": [
+   "DE"
+  ],
+  "levels": [
+   "ra"
+  ],
+  "funded": false,
+  "deadlineInDays": 23,
+  "fields": [
+   "cs.cv",
+   "med.imaging"
+  ],
+  "details": {}
+ },
+ {
+  "id": 113,
+  "url": "https://example.org/postings/113",
+  "title": "PhD Position in Climate Modelling and Extreme Events",
+  "institution": "Humboldt-Universität zu Berlin",
+  "countries": [
+   "DE"
+  ],
+  "levels": [
+   "phd"
+  ],
+  "funded": true,
+  "deadlineInDays": null,
+  "fields": [
+   "earth.climate"
+  ],
+  "details": {
+   "funding": "Salary according to the collective agreement.",
+   "requirements": "A relevant degree and strong analytical skills.",
+   "how_to_apply": "Apply online with CV, cover letter and transcripts."
+  }
+ },
+ {
+  "id": 114,
+  "url": "https://example.org/postings/114",
+  "title": "Assistant Professor of Quantum Computing Algorithms",
+  "institution": "Universität Stuttgart",
+  "countries": [
+   "DE"
+  ],
+  "levels": [
+   "faculty"
+  ],
+  "funded": true,
+  "deadlineInDays": 37,
+  "fields": [
+   "cs.quantum",
+   "phys.quantum"
+  ],
+  "details": {
+   "funding": "Fully funded for 3 years, including tuition and a monthly stipend.",
+   "requirements": "A relevant degree and strong analytical skills.",
+   "how_to_apply": "Apply online with CV, cover letter and transcripts."
+  }
+ },
+ {
+  "id": 115,
+  "url": "https://example.org/postings/115",
+  "title": "Postdoctoral Researcher in Human–Computer Interaction and Accessibility",
+  "institution": "TU München",
+  "countries": [
+   "DE"
+  ],
+  "levels": [
+   "postdoc"
+  ],
+  "funded": true,
+  "deadlineInDays": 44,
+  "fields": [
+   "cs.hci"
+  ],
+  "details": {}
+ },
+ {
+  "id": 116,
+  "url": "https://example.org/postings/116",
+  "title": "PhD Position in Interaction Design and Sound",
+  "institution": "RWTH Aachen University",
+  "countries": [
+   "DE"
+  ],
+  "levels": [
+   "phd",
+   "ra"
+  ],
+  "funded": null,
+  "deadlineInDays": 51,
+  "fields": [
+   "hum.design",
+   "hum.music"
+  ],
+  "details": {
+   "funding": "Fully funded for 3 years, including tuition and a monthly stipend.",
+   "requirements": "A relevant degree and strong analytical skills.",
+   "how_to_apply": "Apply online with CV, cover letter and transcripts."
+  }
+ },
+ {
+  "id": 117,
+  "url": "https://example.org/postings/117",
+  "title": "PhD Position in Applied Statistics and Causal Inference",
+  "institution": "Universität Heidelberg",
+  "countries": [
+   "DE"
+  ],
+  "levels": [
+   "phd"
+  ],
+  "funded": false,
+  "deadlineInDays": 58,
+  "fields": [
+   "math.stats"
+  ],
+  "details": {
+   "funding": "Salary according to the collective agreement.",
+   "requirements": "A relevant degree and strong analytical skills.",
+   "how_to_apply": "Apply online with CV, cover letter and transcripts."
+  }
+ },
+ {
+  "id": 118,
+  "url": "https://example.org/postings/118",
+  "title": "Postdoctoral Researcher in Cybersecurity of Industrial Control Systems",
+  "institution": "Max Planck Institute for Intelligent Systems",
+  "countries": [
+   "DE"
+  ],
+  "levels": [
+   "postdoc"
+  ],
+  "funded": true,
+  "deadlineInDays": 65,
+  "fields": [
+   "cs.security",
+   "eng.control"
+  ],
+  "details": {}
+ },
+ {
+  "id": 119,
+  "url": "https://example.org/postings/119",
+  "title": "Master's Scholarship in Robot Learning and Manipulation",
+  "institution": "Humboldt-Universität zu Berlin",
+  "countries": [
+   "DE"
+  ],
+  "levels": [
+   "masters",
+   "scholarship"
+  ],
+  "funded": true,
+  "deadlineInDays": 72,
+  "fields": [
+   "cs.robotics",
+   "cs.ml"
+  ],
+  "details": {
+   "funding": "Salary according to the collective agreement.",
+   "requirements": "A relevant degree and strong analytical skills.",
+   "how_to_apply": "Apply online with CV, cover letter and transcripts."
+  }
+ },
+ {
+  "id": 120,
+  "url": "https://example.org/postings/120",
+  "title": "Research Assistant in Natural Language Processing for Low-Resource Languages",
+  "institution": "Universität Stuttgart",
+  "countries": [
+   "DE"
+  ],
+  "levels": [
+   "ra"
+  ],
+  "funded": true,
+  "deadlineInDays": 79,
+  "fields": [
+   "cs.nlp"
+  ],
+  "details": {
+   "funding": "Fully funded for 3 years, including tuition and a monthly stipend.",
+   "requirements": "A relevant degree and strong analytical skills.",
+   "how_to_apply": "Apply online with CV, cover letter and transcripts."
+  }
+ },
+ {
+  "id": 121,
+  "url": "https://example.org/postings/121",
+  "title": "PhD Position in Battery Materials and Electrochemistry",
+  "institution": "TU München",
+  "countries": [
+   "DE"
+  ],
+  "levels": [
+   "phd"
+  ],
+  "funded": null,
+  "deadlineInDays": 6,
+  "fields": [
+   "eng.materials",
+   "chem.physical"
+  ],
+  "details": {}
+ },
+ {
+  "id": 122,
+  "url": "https://example.org/postings/122",
+  "title": "Assistant Professor of Computer Vision for Medical Imaging",
+  "institution": "RWTH Aachen University",
+  "countries": [
+   "DE"
+  ],
+  "levels": [
+   "faculty"
+  ],
+  "funded": false,
+  "deadlineInDays": null,
+  "fields": [
+   "cs.cv",
+   "med.imaging"
+  ],
+  "details": {
+   "funding": "Fully funded for 3 years, including tuition and a monthly stipend.",
+   "requirements": "A relevant degree and strong analytical skills.",
+   "how_to_apply": "Apply online with CV, cover letter and transcripts."
+  }
+ },
+ {
+  "id": 123,
+  "url": "https://example.org/postings/123",
+  "title": "Postdoctoral Researcher in Climate Modelling and Extreme Events",
+  "institution": "Universität Heidelberg",
+  "countries": [
+   "DE"
+  ],
+  "levels": [
+   "postdoc"
+  ],
+  "funded": true,
+  "deadlineInDays": 20,
+  "fields": [
+   "earth.climate"
+  ],
+  "details": {
+   "funding": "Salary according to the collective agreement.",
+   "requirements": "A relevant degree and strong analytical skills.",
+   "how_to_apply": "Apply online with CV, cover letter and transcripts."
+  }
+ },
+ {
+  "id": 124,
+  "url": "https://example.org/postings/124",
+  "title": "PhD Position in Quantum Computing Algorithms",
+  "institution": "Max Planck Institute for Intelligent Systems",
+  "countries": [
+   "DE"
+  ],
+  "levels": [
+   "phd",
+   "ra"
+  ],
+  "funded": true,
+  "deadlineInDays": 27,
+  "fields": [
+   "cs.quantum",
+   "phys.quantum"
+  ],
+  "details": {}
+ },
+ {
+  "id": 125,
+  "url": "https://example.org/postings/125",
+  "title": "PhD Position in Human–Computer Interaction and Accessibility",
+  "institution": "Humboldt-Universität zu Berlin",
+  "countries": [
+   "DE"
+  ],
+  "levels": [
+   "phd"
+  ],
+  "funded": true,
+  "deadlineInDays": 34,
+  "fields": [
+   "cs.hci"
+  ],
+  "details": {
+   "funding": "Salary according to the collective agreement.",
+   "requirements": "A relevant degree and strong analytical skills.",
+   "how_to_apply": "Apply online with CV, cover letter and transcripts."
+  }
+ },
+ {
+  "id": 126,
+  "url": "https://example.org/postings/126",
+  "title": "Postdoctoral Researcher in Interaction Design and Sound",
+  "institution": "Universität Stuttgart",
+  "countries": [
+   "DE"
+  ],
+  "levels": [
+   "postdoc"
+  ],
+  "funded": null,
+  "deadlineInDays": 41,
+  "fields": [
+   "hum.design",
+   "hum.music"
+  ],
+  "details": {
+   "funding": "Fully funded for 3 years, including tuition and a monthly stipend.",
+   "requirements": "A relevant degree and strong analytical skills.",
+   "how_to_apply": "Apply online with CV, cover letter and transcripts."
+  }
+ },
+ {
+  "id": 127,
+  "url": "https://example.org/postings/127",
+  "title": "Master's Scholarship in Applied Statistics and Causal Inference",
+  "institution": "TU München",
+  "countries": [
+   "DE"
+  ],
+  "levels": [
+   "masters",
+   "scholarship"
+  ],
+  "funded": false,
+  "deadlineInDays": 48,
+  "fields": [
+   "math.stats"
+  ],
+  "details": {}
+ },
+ {
+  "id": 128,
+  "url": "https://example.org/postings/128",
+  "title": "Research Assistant in Cybersecurity of Industrial Control Systems",
+  "institution": "RWTH Aachen University",
+  "countries": [
+   "DE"
+  ],
+  "levels": [
+   "ra"
+  ],
+  "funded": true,
+  "deadlineInDays": 55,
+  "fields": [
+   "cs.security",
+   "eng.control"
+  ],
+  "details": {
+   "funding": "Fully funded for 3 years, including tuition and a monthly stipend.",
+   "requirements": "A relevant degree and strong analytical skills.",
+   "how_to_apply": "Apply online with CV, cover letter and transcripts."
+  }
+ },
+ {
+  "id": 129,
+  "url": "https://example.org/postings/129",
+  "title": "PhD Position in Robot Learning and Manipulation",
+  "institution": "Universität Heidelberg",
+  "countries": [
+   "DE"
+  ],
+  "levels": [
+   "phd"
+  ],
+  "funded": true,
+  "deadlineInDays": 62,
+  "fields": [
+   "cs.robotics",
+   "cs.ml"
+  ],
+  "details": {
+   "funding": "Salary according to the collective agreement.",
+   "requirements": "A relevant degree and strong analytical skills.",
+   "how_to_apply": "Apply online with CV, cover letter and transcripts."
+  }
+ },
+ {
+  "id": 130,
+  "url": "https://example.org/postings/130",
+  "title": "Assistant Professor of Natural Language Processing for Low-Resource Languages",
+  "institution": "Max Planck Institute for Intelligent Systems",
+  "countries": [
+   "DE"
+  ],
+  "levels": [
+   "faculty"
+  ],
+  "funded": true,
+  "deadlineInDays": 69,
+  "fields": [
+   "cs.nlp"
+  ],
+  "details": {}
+ },
+ {
+  "id": 131,
+  "url": "https://example.org/postings/131",
+  "title": "Postdoctoral Researcher in Battery Materials and Electrochemistry",
+  "institution": "Humboldt-Universität zu Berlin",
+  "countries": [
+   "DE"
+  ],
+  "levels": [
+   "postdoc"
+  ],
+  "funded": null,
+  "deadlineInDays": null,
+  "fields": [
+   "eng.materials",
+   "chem.physical"
+  ],
+  "details": {
+   "funding": "Salary according to the collective agreement.",
+   "requirements": "A relevant degree and strong analytical skills.",
+   "how_to_apply": "Apply online with CV, cover letter and transcripts."
+  }
+ },
+ {
+  "id": 132,
+  "url": "https://example.org/postings/132",
+  "title": "PhD Position in Computer Vision for Medical Imaging",
+  "institution": "Universität Stuttgart",
+  "countries": [
+   "DE"
+  ],
+  "levels": [
+   "phd",
+   "ra"
+  ],
+  "funded": false,
+  "deadlineInDays": 3,
+  "fields": [
+   "cs.cv",
+   "med.imaging"
+  ],
+  "details": {
+   "funding": "Fully funded for 3 years, including tuition and a monthly stipend.",
+   "requirements": "A relevant degree and strong analytical skills.",
+   "how_to_apply": "Apply online with CV, cover letter and transcripts."
+  }
+ },
+ {
+  "id": 133,
+  "url": "https://example.org/postings/133",
+  "title": "PhD Position in Climate Modelling and Extreme Events",
+  "institution": "TU München",
+  "countries": [
+   "DE"
+  ],
+  "levels": [
+   "phd"
+  ],
+  "funded": true,
+  "deadlineInDays": 10,
+  "fields": [
+   "earth.climate"
+  ],
+  "details": {}
+ },
+ {
+  "id": 134,
+  "url": "https://example.org/postings/134",
+  "title": "Postdoctoral Researcher in Quantum Computing Algorithms",
+  "institution": "RWTH Aachen University",
+  "countries": [
+   "DE"
+  ],
+  "levels": [
+   "postdoc"
+  ],
+  "funded": true,
+  "deadlineInDays": 17,
+  "fields": [
+   "cs.quantum",
+   "phys.quantum"
+  ],
+  "details": {
+   "funding": "Fully funded for 3 years, including tuition and a monthly stipend.",
+   "requirements": "A relevant degree and strong analytical skills.",
+   "how_to_apply": "Apply online with CV, cover letter and transcripts."
+  }
+ },
+ {
+  "id": 135,
+  "url": "https://example.org/postings/135",
+  "title": "Master's Scholarship in Human–Computer Interaction and Accessibility",
+  "institution": "KTH Royal Institute of Technology",
+  "countries": [
+   "SE"
+  ],
+  "levels": [
+   "masters",
+   "scholarship"
+  ],
+  "funded": true,
+  "deadlineInDays": 24,
+  "fields": [
+   "cs.hci"
+  ],
+  "details": {
+   "funding": "Salary according to the collective agreement.",
+   "requirements": "A relevant degree and strong analytical skills.",
+   "how_to_apply": "Apply online with CV, cover letter and transcripts."
+  }
+ },
+ {
+  "id": 136,
+  "url": "https://example.org/postings/136",
+  "title": "Research Assistant in Interaction Design and Sound",
+  "institution": "Lund University",
+  "countries": [
+   "SE"
+  ],
+  "levels": [
+   "ra"
+  ],
+  "funded": null,
+  "deadlineInDays": 31,
+  "fields": [
+   "hum.design",
+   "hum.music"
+  ],
+  "details": {}
+ },
+ {
+  "id": 137,
+  "url": "https://example.org/postings/137",
+  "title": "PhD Position in Applied Statistics and Causal Inference",
+  "institution": "Chalmers University of Technology",
+  "countries": [
+   "SE"
+  ],
+  "levels": [
+   "phd"
+  ],
+  "funded": false,
+  "deadlineInDays": 38,
+  "fields": [
+   "math.stats"
+  ],
+  "details": {
+   "funding": "Salary according to the collective agreement.",
+   "requirements": "A relevant degree and strong analytical skills.",
+   "how_to_apply": "Apply online with CV, cover letter and transcripts."
+  }
+ },
+ {
+  "id": 138,
+  "url": "https://example.org/postings/138",
+  "title": "Assistant Professor of Cybersecurity of Industrial Control Systems",
+  "institution": "KTH Royal Institute of Technology",
+  "countries": [
+   "SE"
+  ],
+  "levels": [
+   "faculty"
+  ],
+  "funded": true,
+  "deadlineInDays": 45,
+  "fields": [
+   "cs.security",
+   "eng.control"
+  ],
+  "details": {
+   "funding": "Fully funded for 3 years, including tuition and a monthly stipend.",
+   "requirements": "A relevant degree and strong analytical skills.",
+   "how_to_apply": "Apply online with CV, cover letter and transcripts."
+  }
+ },
+ {
+  "id": 139,
+  "url": "https://example.org/postings/139",
+  "title": "Postdoctoral Researcher in Robot Learning and Manipulation",
+  "institution": "Lund University",
+  "countries": [
+   "SE"
+  ],
+  "levels": [
+   "postdoc"
+  ],
+  "funded": true,
+  "deadlineInDays": 52,
+  "fields": [
+   "cs.robotics",
+   "cs.ml"
+  ],
+  "details": {}
+ },
+ {
+  "id": 140,
+  "url": "https://example.org/postings/140",
+  "title": "PhD Position in Natural Language Processing for Low-Resource Languages",
+  "institution": "Chalmers University of Technology",
+  "countries": [
+   "SE"
+  ],
+  "levels": [
+   "phd",
+   "ra"
+  ],
+  "funded": true,
+  "deadlineInDays": null,
+  "fields": [
+   "cs.nlp"
+  ],
+  "details": {
+   "funding": "Fully funded for 3 years, including tuition and a monthly stipend.",
+   "requirements": "A relevant degree and strong analytical skills.",
+   "how_to_apply": "Apply online with CV, cover letter and transcripts."
+  }
+ },
+ {
+  "id": 141,
+  "url": "https://example.org/postings/141",
+  "title": "PhD Position in Battery Materials and Electrochemistry",
+  "institution": "University of Amsterdam",
+  "countries": [
+   "NL"
+  ],
+  "levels": [
+   "phd"
+  ],
+  "funded": null,
+  "deadlineInDays": 66,
+  "fields": [
+   "eng.materials",
+   "chem.physical"
+  ],
+  "details": {
+   "funding": "Salary according to the collective agreement.",
+   "requirements": "A relevant degree and strong analytical skills.",
+   "how_to_apply": "Apply online with CV, cover letter and transcripts."
+  }
+ },
+ {
+  "id": 142,
+  "url": "https://example.org/postings/142",
+  "title": "Postdoctoral Researcher in Computer Vision for Medical Imaging",
+  "institution": "Eindhoven University of Technology",
+  "countries": [
+   "NL"
+  ],
+  "levels": [
+   "postdoc"
+  ],
+  "funded": false,
+  "deadlineInDays": 73,
+  "fields": [
+   "cs.cv",
+   "med.imaging"
+  ],
+  "details": {}
+ },
+ {
+  "id": 143,
+  "url": "https://example.org/postings/143",
+  "title": "Master's Scholarship in Climate Modelling and Extreme Events",
+  "institution": "Utrecht University",
+  "countries": [
+   "NL"
+  ],
+  "levels": [
+   "masters",
+   "scholarship"
+  ],
+  "funded": true,
+  "deadlineInDays": 80,
+  "fields": [
+   "earth.climate"
+  ],
+  "details": {
+   "funding": "Salary according to the collective agreement.",
+   "requirements": "A relevant degree and strong analytical skills.",
+   "how_to_apply": "Apply online with CV, cover letter and transcripts."
+  }
+ },
+ {
+  "id": 144,
+  "url": "https://example.org/postings/144",
+  "title": "Research Assistant in Quantum Computing Algorithms",
+  "institution": "University of Amsterdam",
+  "countries": [
+   "NL"
+  ],
+  "levels": [
+   "ra"
+  ],
+  "funded": true,
+  "deadlineInDays": 7,
+  "fields": [
+   "cs.quantum",
+   "phys.quantum"
+  ],
+  "details": {
+   "funding": "Fully funded for 3 years, including tuition and a monthly stipend.",
+   "requirements": "A relevant degree and strong analytical skills.",
+   "how_to_apply": "Apply online with CV, cover letter and transcripts."
+  }
+ },
+ {
+  "id": 145,
+  "url": "https://example.org/postings/145",
+  "title": "PhD Position in Human–Computer Interaction and Accessibility",
+  "institution": "Eindhoven University of Technology",
+  "countries": [
+   "NL"
+  ],
+  "levels": [
+   "phd"
+  ],
+  "funded": true,
+  "deadlineInDays": 14,
+  "fields": [
+   "cs.hci"
+  ],
+  "details": {}
+ },
+ {
+  "id": 146,
+  "url": "https://example.org/postings/146",
+  "title": "Assistant Professor of Interaction Design and Sound",
+  "institution": "Utrecht University",
+  "countries": [
+   "NL"
+  ],
+  "levels": [
+   "faculty"
+  ],
+  "funded": null,
+  "deadlineInDays": 21,
+  "fields": [
+   "hum.design",
+   "hum.music"
+  ],
+  "details": {
+   "funding": "Fully funded for 3 years, including tuition and a monthly stipend.",
+   "requirements": "A relevant degree and strong analytical skills.",
+   "how_to_apply": "Apply online with CV, cover letter and transcripts."
+  }
+ },
+ {
+  "id": 147,
+  "url": "https://example.org/postings/147",
+  "title": "Postdoctoral Researcher in Applied Statistics and Causal Inference",
+  "institution": "University of Edinburgh",
+  "countries": [
+   "GB"
+  ],
+  "levels": [
+   "postdoc"
+  ],
+  "funded": false,
+  "deadlineInDays": 28,
+  "fields": [
+   "math.stats"
+  ],
+  "details": {
+   "funding": "Salary according to the collective agreement.",
+   "requirements": "A relevant degree and strong analytical skills.",
+   "how_to_apply": "Apply online with CV, cover letter and transcripts."
+  }
+ },
+ {
+  "id": 148,
+  "url": "https://example.org/postings/148",
+  "title": "PhD Position in Cybersecurity of Industrial Control Systems",
+  "institution": "Imperial College London",
+  "countries": [
+   "GB"
+  ],
+  "levels": [
+   "phd",
+   "ra"
+  ],
+  "funded": true,
+  "deadlineInDays": 35,
+  "fields": [
+   "cs.security",
+   "eng.control"
+  ],
+  "details": {}
+ },
+ {
+  "id": 149,
+  "url": "https://example.org/postings/149",
+  "title": "PhD Position in Robot Learning and Manipulation",
+  "institution": "University of Edinburgh",
+  "countries": [
+   "GB"
+  ],
+  "levels": [
+   "phd"
+  ],
+  "funded": true,
+  "deadlineInDays": null,
+  "fields": [
+   "cs.robotics",
+   "cs.ml"
+  ],
+  "details": {
+   "funding": "Salary according to the collective agreement.",
+   "requirements": "A relevant degree and strong analytical skills.",
+   "how_to_apply": "Apply online with CV, cover letter and transcripts."
+  }
+ },
+ {
+  "id": 150,
+  "url": "https://example.org/postings/150",
+  "title": "Postdoctoral Researcher in Natural Language Processing for Low-Resource Languages",
+  "institution": "University of Toronto",
+  "countries": [
+   "CA"
+  ],
+  "levels": [
+   "postdoc"
+  ],
+  "funded": true,
+  "deadlineInDays": 49,
+  "fields": [
+   "cs.nlp"
+  ],
+  "details": {
+   "funding": "Fully funded for 3 years, including tuition and a monthly stipend.",
+   "requirements": "A relevant degree and strong analytical skills.",
+   "how_to_apply": "Apply online with CV, cover letter and transcripts."
+  }
+ },
+ {
+  "id": 151,
+  "url": "https://example.org/postings/151",
+  "title": "Master's Scholarship in Battery Materials and Electrochemistry",
+  "institution": "McGill University",
+  "countries": [
+   "CA"
+  ],
+  "levels": [
+   "masters",
+   "scholarship"
+  ],
+  "funded": null,
+  "deadlineInDays": 56,
+  "fields": [
+   "eng.materials",
+   "chem.physical"
+  ],
+  "details": {}
+ },
+ {
+  "id": 152,
+  "url": "https://example.org/postings/152",
+  "title": "Research Assistant in Computer Vision for Medical Imaging",
+  "institution": "University of Toronto",
+  "countries": [
+   "CA"
+  ],
+  "levels": [
+   "ra"
+  ],
+  "funded": false,
+  "deadlineInDays": 63,
+  "fields": [
+   "cs.cv",
+   "med.imaging"
+  ],
+  "details": {
+   "funding": "Fully funded for 3 years, including tuition and a monthly stipend.",
+   "requirements": "A relevant degree and strong analytical skills.",
+   "how_to_apply": "Apply online with CV, cover letter and transcripts."
+  }
+ },
+ {
+  "id": 153,
+  "url": "https://example.org/postings/153",
+  "title": "PhD Position in Climate Modelling and Extreme Events",
+  "institution": "Carnegie Mellon University",
+  "countries": [
+   "US"
+  ],
+  "levels": [
+   "phd"
+  ],
+  "funded": true,
+  "deadlineInDays": 70,
+  "fields": [
+   "earth.climate"
+  ],
+  "details": {
+   "funding": "Salary according to the collective agreement.",
+   "requirements": "A relevant degree and strong analytical skills.",
+   "how_to_apply": "Apply online with CV, cover letter and transcripts."
+  }
+ },
+ {
+  "id": 154,
+  "url": "https://example.org/postings/154",
+  "title": "Assistant Professor of Quantum Computing Algorithms",
+  "institution": "University of Michigan",
+  "countries": [
+   "US"
+  ],
+  "levels": [
+   "faculty"
+  ],
+  "funded": true,
+  "deadlineInDays": 77,
+  "fields": [
+   "cs.quantum",
+   "phys.quantum"
+  ],
+  "details": {}
+ },
+ {
+  "id": 155,
+  "url": "https://example.org/postings/155",
+  "title": "Postdoctoral Researcher in Human–Computer Interaction and Accessibility",
+  "institution": "Carnegie Mellon University",
+  "countries": [
+   "US"
+  ],
+  "levels": [
+   "postdoc"
+  ],
+  "funded": true,
+  "deadlineInDays": 4,
+  "fields": [
+   "cs.hci"
+  ],
+  "details": {
+   "funding": "Salary according to the collective agreement.",
+   "requirements": "A relevant degree and strong analytical skills.",
+   "how_to_apply": "Apply online with CV, cover letter and transcripts."
+  }
+ },
+ {
+  "id": 156,
+  "url": "https://example.org/postings/156",
+  "title": "PhD Position in Interaction Design and Sound",
+  "institution": "ETH Zürich",
+  "countries": [
+   "CH"
+  ],
+  "levels": [
+   "phd",
+   "ra"
+  ],
+  "funded": null,
+  "deadlineInDays": 11,
+  "fields": [
+   "hum.design",
+   "hum.music"
+  ],
+  "details": {
+   "funding": "Fully funded for 3 years, including tuition and a monthly stipend.",
+   "requirements": "A relevant degree and strong analytical skills.",
+   "how_to_apply": "Apply online with CV, cover letter and transcripts."
+  }
+ },
+ {
+  "id": 157,
+  "url": "https://example.org/postings/157",
+  "title": "PhD Position in Applied Statistics and Causal Inference",
+  "institution": "EPFL",
+  "countries": [
+   "CH"
+  ],
+  "levels": [
+   "phd"
+  ],
+  "funded": false,
+  "deadlineInDays": 18,
+  "fields": [
+   "math.stats"
+  ],
+  "details": {}
+ },
+ {
+  "id": 158,
+  "url": "https://example.org/postings/158",
+  "title": "Postdoctoral Researcher in Cybersecurity of Industrial Control Systems",
+  "institution": "ETH Zürich",
+  "countries": [
+   "CH"
+  ],
+  "levels": [
+   "postdoc"
+  ],
+  "funded": true,
+  "deadlineInDays": null,
+  "fields": [
+   "cs.security",
+   "eng.control"
+  ],
+  "details": {
+   "funding": "Fully funded for 3 years, including tuition and a monthly stipend.",
+   "requirements": "A relevant degree and strong analytical skills.",
+   "how_to_apply": "Apply online with CV, cover letter and transcripts."
+  }
+ },
+ {
+  "id": 159,
+  "url": "https://example.org/postings/159",
+  "title": "Master's Scholarship in Robot Learning and Manipulation",
+  "institution": "University of Melbourne",
+  "countries": [
+   "AU"
+  ],
+  "levels": [
+   "masters",
+   "scholarship"
+  ],
+  "funded": true,
+  "deadlineInDays": 32,
+  "fields": [
+   "cs.robotics",
+   "cs.ml"
+  ],
+  "details": {
+   "funding": "Salary according to the collective agreement.",
+   "requirements": "A relevant degree and strong analytical skills.",
+   "how_to_apply": "Apply online with CV, cover letter and transcripts."
+  }
+ },
+ {
+  "id": 160,
+  "url": "https://example.org/postings/160",
+  "title": "Research Assistant in Natural Language Processing for Low-Resource Languages",
+  "institution": "University of Melbourne",
+  "countries": [
+   "AU"
+  ],
+  "levels": [
+   "ra"
+  ],
+  "funded": true,
+  "deadlineInDays": 39,
+  "fields": [
+   "cs.nlp"
+  ],
+  "details": {}
+ },
+ {
+  "id": 161,
+  "url": "https://example.org/postings/161",
+  "title": "PhD Position in Battery Materials and Electrochemistry",
+  "institution": "University of Melbourne",
+  "countries": [
+   "AU"
+  ],
+  "levels": [
+   "phd"
+  ],
+  "funded": null,
+  "deadlineInDays": 46,
+  "fields": [
+   "eng.materials",
+   "chem.physical"
+  ],
+  "details": {
+   "funding": "Salary according to the collective agreement.",
+   "requirements": "A relevant degree and strong analytical skills.",
+   "how_to_apply": "Apply online with CV, cover letter and transcripts."
+  }
+ },
+ {
+  "id": 162,
+  "url": "https://example.org/postings/162",
+  "title": "Assistant Professor of Computer Vision for Medical Imaging",
+  "institution": "Politecnico di Milano",
+  "countries": [
+   "IT"
+  ],
+  "levels": [
+   "faculty"
+  ],
+  "funded": false,
+  "deadlineInDays": 53,
+  "fields": [
+   "cs.cv",
+   "med.imaging"
+  ],
+  "details": {
+   "funding": "Fully funded for 3 years, including tuition and a monthly stipend.",
+   "requirements": "A relevant degree and strong analytical skills.",
+   "how_to_apply": "Apply online with CV, cover letter and transcripts."
+  }
+ },
+ {
+  "id": 163,
+  "url": "https://example.org/postings/163",
+  "title": "Postdoctoral Researcher in Climate Modelling and Extreme Events",
+  "institution": "Politecnico di Milano",
+  "countries": [
+   "IT"
+  ],
+  "levels": [
+   "postdoc"
+  ],
+  "funded": true,
+  "deadlineInDays": 60,
+  "fields": [
+   "earth.climate"
+  ],
+  "details": {}
+ },
+ {
+  "id": 164,
+  "url": "https://example.org/postings/164",
+  "title": "PhD Position in Quantum Computing Algorithms",
+  "institution": "Politecnico di Milano",
+  "countries": [
+   "IT"
+  ],
+  "levels": [
+   "phd",
+   "ra"
+  ],
+  "funded": true,
+  "deadlineInDays": 67,
+  "fields": [
+   "cs.quantum",
+   "phys.quantum"
+  ],
+  "details": {
+   "funding": "Fully funded for 3 years, including tuition and a monthly stipend.",
+   "requirements": "A relevant degree and strong analytical skills.",
+   "how_to_apply": "Apply online with CV, cover letter and transcripts."
+  }
+ },
+ {
+  "id": 165,
+  "url": "https://example.org/postings/165",
+  "title": "PhD Position in Human–Computer Interaction and Accessibility",
+  "institution": "University of Tokyo",
+  "countries": [
+   "JP"
+  ],
+  "levels": [
+   "phd"
+  ],
+  "funded": true,
+  "deadlineInDays": 74,
+  "fields": [
+   "cs.hci"
+  ],
+  "details": {
+   "funding": "Salary according to the collective agreement.",
+   "requirements": "A relevant degree and strong analytical skills.",
+   "how_to_apply": "Apply online with CV, cover letter and transcripts."
+  }
+ },
+ {
+  "id": 166,
+  "url": "https://example.org/postings/166",
+  "title": "Postdoctoral Researcher in Interaction Design and Sound",
+  "institution": "University of Tokyo",
+  "countries": [
+   "JP"
+  ],
+  "levels": [
+   "postdoc"
+  ],
+  "funded": null,
+  "deadlineInDays": 81,
+  "fields": [
+   "hum.design",
+   "hum.music"
+  ],
+  "details": {}
+ },
+ {
+  "id": 167,
+  "url": "https://example.org/postings/167",
+  "title": "Master's Scholarship in Applied Statistics and Causal Inference",
+  "institution": "University of Tokyo",
+  "countries": [
+   "JP"
+  ],
+  "levels": [
+   "masters",
+   "scholarship"
+  ],
+  "funded": false,
+  "deadlineInDays": null,
+  "fields": [
+   "math.stats"
+  ],
+  "details": {
+   "funding": "Salary according to the collective agreement.",
+   "requirements": "A relevant degree and strong analytical skills.",
+   "how_to_apply": "Apply online with CV, cover letter and transcripts."
+  }
+ }
+]
