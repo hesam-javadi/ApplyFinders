@@ -15,13 +15,15 @@
     <div id="app">
       <header class="topbar">
         <!-- Only shown outside Telegram; inside it Telegram's own BackButton is used. -->
-        <button id="page-back" class="icon-btn" type="button" aria-label="بازگشت" hidden>→</button>
+        <button id="page-back" class="icon-btn back-btn" type="button" aria-label="بازگشت" hidden></button>
         <h1 id="title">اپلای‌فایندر</h1>
+        <span id="mock-banner" class="mock-pill" title="داده‌ها ساختگی‌اند و چیزی ذخیره نمی‌شود." hidden>نمایشی</span>
       </header>
-      <p id="mock-banner" class="mock-banner" hidden>حالت نمایشی: داده‌ها ساختگی‌اند و چیزی ذخیره نمی‌شود.</p>
       <main id="views" tabindex="-1"></main>
       <!-- Only shown outside Telegram; inside it Telegram's own MainButton is used. -->
-      <button id="page-main" class="btn btn-primary main-fallback" type="button" hidden></button>
+      <div class="main-fallback-wrap" id="page-main-wrap" hidden>
+        <button id="page-main" class="btn btn-primary main-fallback" type="button"></button>
+      </div>
       <nav id="tabbar" class="tabbar" aria-label="بخش‌ها"></nav>
     </div>
     <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
