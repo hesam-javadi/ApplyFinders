@@ -8,9 +8,17 @@ const WA = window.Telegram?.WebApp;
 export const inTelegram = Boolean(WA && WA.initData);
 export const initData = WA?.initData ?? "";
 
+/** Display only (never sent or trusted): the name Telegram shows for this user. */
+export const firstName = (inTelegram && WA.initDataUnsafe?.user?.first_name) || "";
+
 const atLeast = (v) => Boolean(inTelegram && WA.isVersionAtLeast?.(v));
 
 export function start() {
+  const root = document.documentElement;
+  if (inTelegram) root.classList.add("in-tg");
+  // Telegram for Android reports its performance class in the user agent;
+  // low-end devices get no motion (Telegram's design guidelines).
+  if (/Telegram-Android\/[^ ]+ \([^)]*LOW\)/.test(navigator.userAgent)) root.classList.add("low-end");
   if (!WA) return;
   try {
     WA.ready();
@@ -24,9 +32,14 @@ export function start() {
 }
 
 function applyColors() {
+  const dark = WA.colorScheme === "dark";
+  document.documentElement.classList.toggle("tg-dark", inTelegram && dark);
+  document.documentElement.classList.toggle("tg-light", inTelegram && !dark);
   if (!atLeast("6.1")) return;
-  WA.setHeaderColor("bg_color");
-  WA.setBackgroundColor("bg_color");
+  // The page itself sits on secondary_bg (cards are section_bg on top of it),
+  // so Telegram's header and bottom bar use the same colour and blend in.
+  WA.setHeaderColor("secondary_bg_color");
+  WA.setBackgroundColor("secondary_bg_color");
   if (atLeast("7.10")) WA.setBottomBarColor("secondary_bg_color");
 }
 
@@ -137,6 +150,7 @@ export function setBack(handler) {
 
 let mainHandler = null;
 const pageMain = () => document.getElementById("page-main");
+const pageMainWrap = () => document.getElementById("page-main-wrap");
 
 /** `null` hides it. */
 export function setMain(opts) {
@@ -149,7 +163,7 @@ export function setMain(opts) {
     if (native) {
       WA.MainButton.hideProgress();
       WA.MainButton.hide();
-    } else pageMain().hidden = true;
+    } else pageMainWrap().hidden = true;
     document.body.classList.remove("has-main");
     return;
   }
@@ -161,7 +175,7 @@ export function setMain(opts) {
     const btn = pageMain();
     btn.textContent = opts.text;
     btn.disabled = false;
-    btn.hidden = false;
+    pageMainWrap().hidden = false;
     btn.onclick = mainHandler;
     document.body.classList.add("has-main");
   }

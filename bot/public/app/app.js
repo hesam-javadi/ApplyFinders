@@ -2,17 +2,17 @@
 // A view is { el, title, onShow?, onHide?, onTab?, canLeave?() → Promise<boolean> }.
 import { api, mockMode, setUnauthorizedHandler, MESSAGES } from "./api.js";
 import * as tg from "./tg.js";
-import { emit, errorBox, faNum, h, on, spinner, state } from "./ui.js";
+import { emit, errorBox, faNum, h, icon, on, spinner, state } from "./ui.js";
 import { detailsView } from "./views/details.js";
 import { exploreView } from "./views/explore.js";
 import { latestView, savedView } from "./views/lists.js";
 import { profileView } from "./views/profile.js";
 
 const TABS = [
-  { name: "explore", label: "کاوش", icon: "🔭", make: exploreView },
-  { name: "saved", label: "ذخیره‌ها", icon: "★", make: savedView },
-  { name: "latest", label: "اخیر", icon: "🕘", make: latestView },
-  { name: "profile", label: "پروفایل", icon: "👤", make: profileView },
+  { name: "explore", label: "کاوش", icon: "compass", make: exploreView },
+  { name: "saved", label: "ذخیره‌ها", icon: "bookmark", make: savedView },
+  { name: "latest", label: "اخیر", icon: "inbox", make: latestView },
+  { name: "profile", label: "پروفایل", icon: "user", make: profileView },
 ];
 
 const viewsEl = document.getElementById("views");
@@ -27,6 +27,9 @@ function render() {
   for (const child of viewsEl.children) child.hidden = child !== view.el;
   if (!view.el.isConnected) viewsEl.append(view.el);
   view.el.hidden = false;
+  view.el.classList.remove("enter");
+  void view.el.offsetWidth; // restart the entrance animation
+  view.el.classList.add("enter");
   titleEl.textContent = view.title ?? "";
   document.title = view.title ?? "اپلای‌فایندر";
   tg.setBack(stacks.get(current).length > 1 ? back : null);
@@ -116,7 +119,7 @@ function buildTabs() {
       h(
         "button.tab",
         { type: "button", "data-tab": t.name, onclick: () => (tg.haptic.selection(), nav.switchTab(t.name)) },
-        h("span.tab-icon", { "aria-hidden": "true" }, t.icon),
+        h("span.tab-icon", { "aria-hidden": "true" }, icon(t.icon)),
         h("span.tab-label", null, t.label),
         t.name === "saved" ? h("span.badge", { id: "saved-badge", hidden: true }) : null,
       ),
@@ -142,7 +145,8 @@ function showUnauthorized() {
       h(
         "div.fatal",
         { role: "alert" },
-        h("p.fatal-icon", { "aria-hidden": "true" }, "🔒"),
+        h("span.empty-icon", null, icon("lock", "lg")),
+        h("h2.empty-title", null, "دسترسی تأیید نشد"),
         h("p", null, MESSAGES.unauthorized),
         tg.inTelegram ? h("button.btn.btn-primary", { type: "button", onclick: tg.close }, "بستن") : null,
       ),
@@ -153,6 +157,7 @@ async function boot() {
   tg.start();
   setUnauthorizedHandler(showUnauthorized);
   if (mockMode) document.getElementById("mock-banner").hidden = false;
+  document.getElementById("page-back").append(icon("back"));
   viewsEl.replaceChildren(spinner());
   let data;
   try {

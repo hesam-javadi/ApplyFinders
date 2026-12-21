@@ -3,6 +3,9 @@
 import { api } from "./api.js";
 import { haptic } from "./tg.js";
 import { faDigits } from "./rules.js";
+import { icon } from "./icons.js";
+
+export { icon };
 
 /** h("div.card", {onclick}, child, "text") */
 export function h(tag, attrs, ...children) {
@@ -72,32 +75,85 @@ export function daysLeft(iso) {
   return Math.round((Date.parse(`${iso}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86400000);
 }
 
-/** The deadline line; the Gregorian date is isolated so it doesn't scramble in RTL. */
-export function deadlineEl(tag, iso, prefix = "") {
-  if (!iso) return h(tag, { class: "deadline" }, prefix, "مهلت: در صفحهٔ آگهی");
+/** The Persian date, e.g. "۲ دی ۱۴۰۵". */
+export function shortDeadline(iso) {
+  return faDeadline(iso)[0];
+}
+
+/**
+ * Deadline urgency, used for colour and wording everywhere:
+ * past | today | urgent (≤ 7 days) | soon (≤ 30) | later | none.
+ */
+export function urgency(iso) {
+  if (!iso) return "none";
   const n = daysLeft(iso);
-  const [fa, en] = faDeadline(iso);
-  const date = [fa, en ? " (" : "", en ? h("bdi", { dir: "ltr" }, en) : null, en ? ")" : ""];
-  if (n < 0) return h(tag, { class: "deadline past" }, prefix, "مهلت گذشته: ", ...date);
-  const left = n === 0 ? "امروز آخرین روز است" : `${faNum(n)} روز مانده`;
-  return h(tag, { class: n <= 7 ? "deadline urgent" : "deadline" }, prefix, "مهلت: ", ...date, "، ", left);
+  if (n < 0) return "past";
+  if (n === 0) return "today";
+  if (n <= 7) return "urgent";
+  if (n <= 30) return "soon";
+  return "later";
+}
+
+export function daysLeftText(iso) {
+  const n = daysLeft(iso);
+  if (n < 0) return "مهلت گذشته";
+  if (n === 0) return "امروز آخرین روز";
+  if (n === 1) return "فردا آخرین روز";
+  return `${faNum(n)} روز مانده`;
+}
+
+/** Compact deadline badge for cards. */
+export function dueBadge(iso) {
+  const u = urgency(iso);
+  if (u === "none") return h("span.due.none", null, icon("clock", "sm"), "مهلت در صفحهٔ آگهی");
+  return h(
+    `span.due.${u}`,
+    null,
+    icon(u === "past" ? "clock" : "hourglass", "sm"),
+    h("b", null, daysLeftText(iso)),
+    h("span.due-date", null, shortDeadline(iso)),
+  );
+}
+
+/** Full deadline block for the details view (Persian + Gregorian date). */
+export function deadlineBlock(iso, note) {
+  const u = urgency(iso);
+  const [fa, en] = iso ? faDeadline(iso) : ["", ""];
+  return h(
+    `div.deadline-block.${u}`,
+    null,
+    h("span.deadline-icon", null, icon(u === "past" || u === "none" ? "clock" : "hourglass")),
+    h(
+      "div.deadline-text",
+      null,
+      h("span.deadline-label", null, "مهلت درخواست"),
+      iso
+        ? h("b.deadline-main", null, fa, en ? h("bdi.deadline-en", { dir: "ltr" }, en) : null)
+        : h("b.deadline-main", null, "در صفحهٔ آگهی"),
+      note ? h("span.deadline-note", null, h("bdi", { dir: "auto" }, note)) : null,
+    ),
+    iso ? h("span.deadline-left", null, daysLeftText(iso)) : null,
+  );
 }
 
 export function fundedText(funded) {
   if (funded === true) return "دارای بودجه";
   if (funded === false) return "بدون بودجه";
-  return "بودجه: نامشخص";
+  return "بودجه نامشخص";
 }
 
 // --- toast -------------------------------------------------------------------
 
 let toastTimer;
-export function toast(message) {
+export function toast(message, iconName = null) {
   const el = document.getElementById("toast");
-  el.textContent = message;
+  el.replaceChildren(...(iconName ? [icon(iconName, "sm")] : []), h("span", null, message));
   el.hidden = false;
+  el.classList.remove("show");
+  void el.offsetWidth;
+  el.classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => (el.hidden = true), 3200);
+  toastTimer = setTimeout(() => (el.hidden = true), Math.min(6000, 2200 + message.length * 30));
 }
 
 // --- save toggle ---------------------------------------------------------------
@@ -112,7 +168,7 @@ export async function toggleSave(id, saved) {
     else await api.unsave(id);
     state.counts.saved += want ? 1 : -1;
     emit("counts");
-    toast(want ? "ذخیره شد 💾" : "از ذخیره‌ها حذف شد");
+    toast(want ? "به ذخیره‌ها اضافه شد" : "از ذخیره‌ها حذف شد", want ? "bookmark" : null);
   } catch (e) {
     emit("saved", id, saved);
     if (e.kind === "not_found") emit("gone", id);
@@ -120,18 +176,23 @@ export async function toggleSave(id, saved) {
   }
 }
 
-export function saveButton(item) {
-  const btn = h("button.icon-btn.save-btn", { type: "button", "data-save-id": item.id });
+export function saveButton(item, withLabel = false) {
+  const btn = h(`button.save-btn${withLabel ? ".labelled" : ""}`, { type: "button", "data-save-id": item.id });
+  const label = withLabel ? h("span") : null;
+  btn.append(icon("bookmark"), ...(label ? [label] : []));
   const paint = (saved) => {
     item.saved = saved;
     btn.classList.toggle("on", saved);
     btn.setAttribute("aria-pressed", String(saved));
     btn.setAttribute("aria-label", saved ? "حذف از ذخیره‌ها" : "ذخیره");
-    btn.textContent = saved ? "★" : "☆";
+    if (label) label.textContent = saved ? "ذخیره شده" : "ذخیره";
   };
   paint(item.saved);
   btn.addEventListener("click", (ev) => {
     ev.stopPropagation();
+    btn.classList.remove("pop");
+    void btn.offsetWidth; // restart the little "pop" animation
+    btn.classList.add("pop");
     toggleSave(item.id, item.saved);
   });
   btn._paint = paint;
@@ -149,24 +210,24 @@ on("gone", (id) => {
 
 const MAX_COUNTRIES = 3;
 
+/** "🇩🇪 آلمان، 🇳🇱 هلند +۱" */
 export function countriesLine(item) {
-  const parts = item.countries.slice(0, MAX_COUNTRIES).map((c) => `${c.flag} ${c.fa}`.trim());
-  if (item.countries.length > MAX_COUNTRIES) parts.push(`+${faNum(item.countries.length - MAX_COUNTRIES)}`);
-  return parts.join("، ");
+  const shown = item.countries.slice(0, MAX_COUNTRIES);
+  const parts = shown.map((c) => `${c.flag} ${c.fa}`.trim());
+  let text = parts.join("، ");
+  if (item.countries.length > MAX_COUNTRIES) text += ` +${faNum(item.countries.length - MAX_COUNTRIES)}`;
+  return text;
 }
 
 export function metaChips(item) {
-  const funded = h(
-    "span.chip",
-    { class: item.funded === true ? "good" : item.funded === false ? "muted" : "" },
-    fundedText(item.funded),
-  );
+  const fundedClass = item.funded === true ? ".good" : item.funded === false ? ".muted" : ".unknown";
   return h(
     "div.chips",
     null,
     item.levels.map((l) => h("span.chip", null, levelName(l))),
-    funded,
-    item.severalEuropean ? h("span.chip.eu", null, "🇪🇺 چند کشور اروپایی") : null,
+    h(`span.chip${fundedClass}`, null, item.funded === true ? "💶 " : "", fundedText(item.funded)),
+    // With no single countries the "several European countries" note is already the card's place line.
+    item.severalEuropean && item.countries.length ? h("span.chip.eu", null, "🇪🇺 چند کشور اروپایی") : null,
   );
 }
 
@@ -178,11 +239,12 @@ export function card(item, onOpen) {
     h(
       "button.card-main",
       { type: "button", onclick: () => onOpen(item) },
+      // Always present: it keeps the title clear of the save button in the corner.
+      h("span.card-where", null, where || (item.severalEuropean ? "🇪🇺 چند کشور اروپایی" : "")),
       h("span.card-title", { dir: "auto" }, item.title),
       item.institution ? h("span.card-inst", { dir: "auto" }, item.institution) : null,
-      where ? h("span.card-where", null, where) : null,
       metaChips(item),
-      deadlineEl("span", item.deadline),
+      h("span.card-foot", null, dueBadge(item.deadline)),
     ),
     saveButton(item),
   );
@@ -192,10 +254,30 @@ export function card(item, onOpen) {
 
 export const spinner = () => h("div.loading", { role: "status", "aria-label": "در حال بارگذاری" }, h("span.spin"));
 
-export function empty(text, action) {
+/** Placeholder cards while a list loads. */
+export function skeleton(n = 3) {
+  return h(
+    "div.list",
+    { role: "status", "aria-label": "در حال بارگذاری" },
+    Array.from({ length: n }, () =>
+      h(
+        "div.card.skel",
+        { "aria-hidden": "true" },
+        h("span.bar.w30"),
+        h("span.bar.w90.tall"),
+        h("span.bar.w60"),
+        h("span.bar.w45"),
+      ),
+    ),
+  );
+}
+
+export function empty(text, action, iconName = "search", title = null) {
   return h(
     "div.empty",
     null,
+    h("span.empty-icon", null, icon(iconName, "lg")),
+    title ? h("h2.empty-title", null, title) : null,
     h("p", null, text),
     action ? h("button.btn.btn-primary", { type: "button", onclick: action.onClick }, action.text) : null,
   );
@@ -205,6 +287,7 @@ export function errorBox(e, retry) {
   return h(
     "div.empty.error",
     { role: "alert" },
+    h("span.empty-icon", null, icon("alert", "lg")),
     h("p", null, e?.message || "مشکلی پیش آمد."),
     retry && e?.kind !== "unauthorized" ? h("button.btn", { type: "button", onclick: retry }, "تلاش دوباره") : null,
   );

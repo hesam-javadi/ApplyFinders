@@ -3,7 +3,7 @@
 import { api } from "../api.js";
 import { parseKeywordInput, toggleArea, toggleField, toggleRegions } from "../rules.js";
 import * as tg from "../tg.js";
-import { emit, faNum, h, levelName, state, toast } from "../ui.js";
+import { emit, faNum, h, icon, levelName, state, toast } from "../ui.js";
 
 const FREQUENCIES = [
   ["instant", "فوری", "هر بار که موقعیت تازه پیدا شد"],
@@ -31,7 +31,7 @@ export function profileView(nav) {
 function fieldNames(fields) {
   const out = [];
   for (const a of state.taxonomy.areas) {
-    if (fields.includes(a.code)) out.push(`کل ${a.fa}`);
+    if (fields.includes(a.code)) out.push(`همهٔ ${a.fa}`);
     else for (const i of a.items) if (fields.includes(i.code)) out.push(i.fa);
   }
   return out;
@@ -41,22 +41,33 @@ function countryNames(codes) {
   if (!codes.length) return ["همه‌جا 🌍"];
   const out = [];
   for (const r of state.taxonomy.regions) {
-    if (r.items.every((c) => codes.includes(c.code))) out.push(`کل ${r.fa}`);
+    if (r.items.every((c) => codes.includes(c.code))) out.push(`همهٔ ${r.fa}`);
     else for (const c of r.items) if (codes.includes(c.code)) out.push(`${c.flag} ${c.fa}`);
   }
   return out;
 }
 
 function summaryView(nav) {
-  const el = h("section.view");
-  const view = { el, title: "پروفایل من", onShow: paint };
+  const el = h("section.view.profile");
+  const view = { el, title: "پروفایل", onShow: paint };
 
-  function row(label, values, ltr = false) {
+  function row(iconName, label, values, { ltr = false, empty = "—" } = {}) {
     return h(
-      "div.row",
+      "div.prow",
       null,
-      h("span.row-label", null, label),
-      h("span.row-value", ltr ? { dir: "ltr" } : null, values.length ? values.join(ltr ? ", " : "، ") : "—"),
+      h("span.prow-icon", null, icon(iconName, "sm")),
+      h(
+        "div.prow-body",
+        null,
+        h("span.prow-label", null, label),
+        values.length
+          ? h(
+              "div.chips.tight",
+              ltr ? { dir: "ltr" } : null,
+              values.map((v) => h("span.chip", null, v)),
+            )
+          : h("span.prow-empty", null, empty),
+      ),
     );
   }
 
@@ -75,7 +86,7 @@ function summaryView(nav) {
         try {
           const r = await api.setPaused(paused);
           state.user = r.user;
-          toast(paused ? "ارسال موقعیت‌ها متوقف شد ⏸" : "ارسال موقعیت‌ها دوباره فعال شد ▶️");
+          toast(paused ? "ارسال موقعیت‌ها متوقف شد" : "ارسال موقعیت‌ها دوباره فعال شد", paused ? null : "bell");
           paint();
         } catch (e) {
           ev.target.checked = !paused;
@@ -86,7 +97,24 @@ function summaryView(nav) {
         }
       },
     });
+    const freq = FREQUENCIES.find((f) => f[0] === u.digestMode);
     el.replaceChildren(
+      h(
+        "div.section.me",
+        null,
+        h("span.avatar", { "aria-hidden": "true" }, tg.firstName ? tg.firstName.slice(0, 1) : icon("user")),
+        h(
+          "div.me-text",
+          null,
+          h("b.me-name", { dir: "auto" }, tg.firstName || "پروفایل من"),
+          h(
+            "span.me-status",
+            { class: u.paused ? "paused" : "active" },
+            h("span.dot", { "aria-hidden": "true" }),
+            u.paused ? "ارسال متوقف است" : `ارسال فعال، ${freq?.[1] ?? u.digestMode}`,
+          ),
+        ),
+      ),
       h(
         "div.section",
         null,
@@ -96,28 +124,29 @@ function summaryView(nav) {
           h(
             "span",
             null,
-            h("b", null, u.paused ? "⏸ ارسال متوقف است" : "📶 ارسال فعال است"),
+            h("b", null, "فرستادن موقعیت‌های تازه"),
             h(
               "small.hint",
               null,
               u.paused
-                ? "موقعیت تازه‌ای برایتان فرستاده نمی‌شود."
-                : "موقعیت‌های جور با پروفایل در ربات فرستاده می‌شوند.",
+                ? "خاموش است؛ موقعیت تازه‌ای در ربات برایتان فرستاده نمی‌شود."
+                : "موقعیت‌های جور با پروفایل در ربات برایتان فرستاده می‌شود.",
             ),
           ),
           sw,
         ),
       ),
+      h("h2.section-head", null, "چه چیزی برایتان می‌فرستم"),
       h(
-        "div.section",
+        "div.section.plist",
         null,
-        row("🎓 موقعیت", p.levels.map(levelName)),
-        row("📚 حوزه", fieldNames(p.fields)),
-        row("🔑 کلیدواژه‌ها", p.keywords, true),
-        row("🚫 کلیدواژه‌های حذفی", p.excludeKeywords, true),
-        row("🌍 کشورها", countryNames(p.countries)),
-        row("💰 بودجه", [p.fundedOnly ? "فقط دارای بودجه" : "همه موقعیت‌ها"]),
-        row("⏰ ارسال", [FREQUENCIES.find((f) => f[0] === u.digestMode)?.[1] ?? u.digestMode]),
+        row("cap", "موقعیت", p.levels.map(levelName)),
+        row("book", "حوزه", fieldNames(p.fields), { empty: "فقط با کلیدواژه" }),
+        row("key", "کلیدواژه‌ها", p.keywords, { ltr: true, empty: "ندارد" }),
+        row("ban", "کلیدواژه‌های حذفی", p.excludeKeywords, { ltr: true, empty: "ندارد" }),
+        row("globe", "کشورها", countryNames(p.countries)),
+        row("wallet", "بودجه", [p.fundedOnly ? "فقط دارای بودجه" : "همهٔ موقعیت‌ها"]),
+        row("bell", "زمان ارسال", [freq ? `${freq[1]}: ${freq[2]}` : u.digestMode]),
       ),
       h(
         "button.btn.btn-primary.wide",
@@ -125,9 +154,10 @@ function summaryView(nav) {
           type: "button",
           onclick: () => nav.push(editorView(nav, { onboarding: false, onSaved: () => nav.back(true) })),
         },
-        "✏️ ویرایش پروفایل",
+        icon("pencil", "sm"),
+        "ویرایش پروفایل",
       ),
-      h("p.hint.note", null, "برای حذف حساب و همهٔ اطلاعات، در گفتگو با ربات /stop را بفرستید."),
+      h("p.hint.note.center", null, "برای حذف حساب و همهٔ اطلاعات، در گفتگو با ربات /stop را بفرستید."),
     );
   }
 
@@ -189,8 +219,20 @@ function editorView(nav, { onboarding, onSaved }) {
     return b;
   };
 
-  const section = (title, hint, ...body) =>
-    h("fieldset.section", null, h("legend.section-title", null, title), hint ? h("p.hint", null, hint) : null, ...body);
+  let step = 0;
+  const section = (iconName, title, hint, ...body) =>
+    h(
+      "fieldset.section.esec",
+      null,
+      h(
+        "legend.section-title",
+        null,
+        onboarding ? h("span.step", { "aria-hidden": "true" }, faNum(++step)) : h("span.step.ic-step", null, icon(iconName, "sm")),
+        h("span", null, title),
+      ),
+      hint ? h("p.hint", null, hint) : null,
+      ...body,
+    );
 
   // Group (area / region) with a "whole group" chip and its items.
   const group = (g, wholeText, isWhole, toggleWhole, isItemOn, toggleItem, countSelected) => {
@@ -275,7 +317,7 @@ function editorView(nav, { onboarding, onSaved }) {
                   repaint();
                 },
               },
-              "×",
+              icon("close", "xs"),
             ),
           ),
         ),
@@ -292,9 +334,10 @@ function editorView(nav, { onboarding, onSaved }) {
     ...[
       onboarding
         ? h(
-            "div.section.intro",
+            "div.intro",
             null,
-            h("h2", null, "سلام! 👋"),
+            h("span.hero-icon", null, icon("sparkle", "lg")),
+            h("h2", null, tg.firstName ? `سلام ${tg.firstName}! 👋` : "سلام! 👋"),
             h(
               "p",
               null,
@@ -303,7 +346,8 @@ function editorView(nav, { onboarding, onSaved }) {
           )
         : null,
       section(
-        "🎓 دنبال چه موقعیتی هستید؟",
+        "cap",
+        "دنبال چه موقعیتی هستید؟",
         "هر تعداد که لازم است انتخاب کنید.",
         h(
           "div.chips.wrap",
@@ -322,7 +366,8 @@ function editorView(nav, { onboarding, onSaved }) {
         ),
       ),
       section(
-        "📚 رشته یا حوزهٔ کاری",
+        "book",
+        "رشته یا حوزهٔ کاری",
         "یک حوزه را باز کنید و زیرشاخه‌ها را انتخاب کنید، یا «کل این حوزه» را بزنید.",
         t.areas.map((a) =>
           group(
@@ -337,28 +382,31 @@ function editorView(nav, { onboarding, onSaved }) {
         ),
       ),
       section(
-        "🔑 کلیدواژه‌ها (اختیاری)",
+        "key",
+        "کلیدواژه‌ها (اختیاری)",
         "به انگلیسی بنویسید و Enter یا کاما بزنید. موقعیتی فرستاده می‌شود که با حوزه‌هایتان جور باشد یا یکی از این کلیدواژه‌ها در آن آمده باشد.",
         keywordBox("keywords", "کلیدواژه‌ها", "machine learning, robotics"),
       ),
       section(
-        "🚫 کلیدواژه‌های حذفی (اختیاری)",
+        "ban",
+        "کلیدواژه‌های حذفی (اختیاری)",
         "آگهی‌هایی که این کلمات را داشته باشند فرستاده نمی‌شوند.",
         keywordBox("excludeKeywords", "کلیدواژه‌های حذفی", "teaching, part-time"),
       ),
       section(
-        "🌍 در کدام کشورها؟",
+        "globe",
+        "در کدام کشورها؟",
         "یک منطقه را باز کنید و کشورها را انتخاب کنید، یا «همه‌جا» را بزنید.",
         h(
           "div.chips.wrap",
           null,
           chip(
-            "همه‌جا 🌍",
+            "🌍 همه‌جا",
             () => draft.countries.length === 0,
             () => (draft.countries = []),
           ),
           chip(
-            "همهٔ اروپا 🇪🇺",
+            "🇪🇺 همهٔ اروپا",
             () => europeCodes.every((c) => draft.countries.includes(c)),
             () => (draft.countries = toggleRegions(t.regions, draft.countries, t.europeRegions)),
           ),
@@ -378,8 +426,8 @@ function editorView(nav, { onboarding, onSaved }) {
           ),
         ),
       ),
-      section("💰 بودجه", null, fundedSwitch()),
-      section("⏰ هر چند وقت یک‌بار بفرستم؟", null, frequencyRadios()),
+      section("wallet", "بودجه", null, fundedSwitch()),
+      section("bell", "هر چند وقت یک‌بار بفرستم؟", null, frequencyRadios()),
     ].filter(Boolean),
   );
 
@@ -418,7 +466,7 @@ function editorView(nav, { onboarding, onSaved }) {
           },
         });
         painters.push(() => (input.checked = mode === value));
-        return h("label.radio-row", null, input, h("span", null, h("b", null, label), h("small.hint", null, hint)));
+        return h("label.radio-card", null, input, h("span", null, h("b", null, label), h("small.hint", null, hint)));
       }),
     );
   }
@@ -453,7 +501,7 @@ function editorView(nav, { onboarding, onSaved }) {
       tg.setClosingConfirmation(false);
       tg.haptic.notify("success");
       emit("profile");
-      toast(`${onboarding ? "✅ پروفایلتان ساخته شد!" : "ذخیره شد ✅"} ${backfillText(r.queued)}`);
+      toast(`${onboarding ? "پروفایلتان ساخته شد!" : "ذخیره شد."} ${backfillText(r.queued)}`, "check");
       onSaved();
     } catch (e) {
       tg.mainProgress(false);
