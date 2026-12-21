@@ -80,7 +80,7 @@ export function deadlineEl(tag, iso, prefix = "") {
   const date = [fa, en ? " (" : "", en ? h("bdi", { dir: "ltr" }, en) : null, en ? ")" : ""];
   if (n < 0) return h(tag, { class: "deadline past" }, prefix, "مهلت گذشته: ", ...date);
   const left = n === 0 ? "امروز آخرین روز است" : `${faNum(n)} روز مانده`;
-  return h(tag, { class: n <= 7 ? "deadline urgent" : "deadline" }, prefix, "مهلت: ", ...date, " · ", left);
+  return h(tag, { class: n <= 7 ? "deadline urgent" : "deadline" }, prefix, "مهلت: ", ...date, "، ", left);
 }
 
 export function fundedText(funded) {

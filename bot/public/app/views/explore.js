@@ -167,7 +167,7 @@ function resultsView(nav, country, filters, invalidateCounts) {
   }
 
   function paintHead() {
-    head.textContent = total ? `${faNum(total)} موقعیت باز پیدا شد · نزدیک‌ترین مهلت اول` : "";
+    head.textContent = total ? `${faNum(total)} موقعیت باز پیدا شد، نزدیک‌ترین مهلت اول` : "";
   }
 
   const onHidden = (id) => {

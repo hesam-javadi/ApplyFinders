@@ -19,7 +19,10 @@ export const MESSAGES = {
 };
 
 const params = new URLSearchParams(location.search);
-export const mockMode = params.get("mock") === "1" || (params.get("mock") !== "0" && !initData);
+// Automatic mock mode only outside Telegram. Inside Telegram an empty initData
+// must reach the server and end in the "reopen from the bot" screen, not fake data.
+const outsideTelegram = !window.Telegram?.WebApp || window.Telegram.WebApp.platform === "unknown";
+export const mockMode = params.get("mock") === "1" || (params.get("mock") !== "0" && !initData && outsideTelegram);
 
 let mock = null;
 let onUnauthorized = () => {};

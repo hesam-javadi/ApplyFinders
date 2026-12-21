@@ -43,7 +43,7 @@ export function savedView(nav) {
     },
     emptyText:
       "هنوز موقعیتی ذخیره نکرده‌اید. در کاوش یا جزئیات هر موقعیت، ☆ را بزنید تا اینجا بیاید. ۷ روز و ۱ روز مانده به مهلت در ربات یادآوری می‌کنم.",
-    heading: (n) => `${faNum(n)} موقعیت ذخیره‌شده · نزدیک‌ترین مهلت اول`,
+    heading: (n) => `${faNum(n)} موقعیت ذخیره‌شده، نزدیک‌ترین مهلت اول`,
   });
   // An unsaved card stays (so it can be re-saved) until the tab is opened again.
   return view;
