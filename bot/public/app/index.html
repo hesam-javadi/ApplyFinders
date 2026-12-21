@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <!-- Telegram's script must load before any other script. -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="format-detection" content="telephone=no" />
+    <title>اپلای‌فایندر</title>
+    <link rel="stylesheet" href="app.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <!-- Only shown outside Telegram; inside it Telegram's own BackButton is used. -->
+        <button id="page-back" class="icon-btn" type="button" aria-label="بازگشت" hidden>→</button>
+        <h1 id="title">اپلای‌فایندر</h1>
+      </header>
+      <p id="mock-banner" class="mock-banner" hidden>حالت نمایشی: داده‌ها ساختگی‌اند و چیزی ذخیره نمی‌شود.</p>
+      <main id="views" tabindex="-1"></main>
+      <!-- Only shown outside Telegram; inside it Telegram's own MainButton is used. -->
+      <button id="page-main" class="btn btn-primary main-fallback" type="button" hidden></button>
+      <nav id="tabbar" class="tabbar" aria-label="بخش‌ها"></nav>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  </body>
+</html>

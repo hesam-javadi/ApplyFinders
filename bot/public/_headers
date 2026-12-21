@@ -1,0 +1,6 @@
+# Security headers for the Mini App's static files (Workers Static Assets).
+# Worker responses (/api/*) set their own headers.
+/app/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://telegram.org; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors https://web.telegram.org https://*.telegram.org
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
