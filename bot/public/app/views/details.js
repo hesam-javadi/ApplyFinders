@@ -53,7 +53,8 @@ export function detailsView(nav, listItem) {
     const d = item.details ?? {};
     const where = countriesLine(item);
     const sections = SECTIONS.filter(([k]) => d[k]);
-    el.replaceChildren(
+    // replaceChildren() would print a null as the text "null", so drop the empty parts.
+    const parts = [
       h(
         "div.section.hero-card",
         null,
@@ -97,7 +98,8 @@ export function detailsView(nav, listItem) {
           ? "جزئیات بالا عیناً از خود آگهی و به زبان اصلی آن نقل شده است؛ مرجع نهایی صفحهٔ آگهی است. پیش از درخواست، شرایط و مهلت را آنجا بررسی کنید."
           : "جزئیات بیشتری در آگهی پیدا نشد. برای اطلاعات کامل صفحهٔ آگهی را باز کنید.",
       ),
-    );
+    ];
+    el.replaceChildren(...parts.filter(Boolean));
   }
 
   async function hide(item) {

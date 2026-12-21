@@ -90,14 +90,16 @@ export function exploreView(nav) {
     }
   }
 
-  function paintHero(total, countries) {
+  // Only the number of countries: summing per-country counts would count a
+  // posting once per country it is tagged with (an EU posting ~30 times).
+  function paintHero(countries) {
     hero.replaceChildren(
       h("span.hero-icon", null, icon("compass", "lg")),
       h(
         "div",
         null,
         h("p.hero-kicker", null, "موقعیت‌های باز، جدا از پروفایل شما"),
-        h("p.hero-number", null, h("b", null, faNum(total)), " موقعیت در ", h("b", null, faNum(countries)), " کشور"),
+        h("p.hero-number", null, "موقعیت باز در ", h("b", null, faNum(countries)), " کشور"),
         h("p.hero-sub", null, "کشوری را انتخاب کنید تا فهرست را ببینید؛ نزدیک‌ترین مهلت اول."),
       ),
     );
@@ -119,8 +121,8 @@ export function exploreView(nav) {
 
   function paint(counts) {
     const codes = Object.keys(counts).filter((c) => counts[c] > 0);
-    const total = codes.reduce((a, c) => a + counts[c], 0);
-    paintHero(total, codes.length);
+    const total = codes.length;
+    paintHero(codes.length);
     searchBox.hidden = !total;
     if (!total) {
       regionsEl.replaceChildren(
@@ -137,12 +139,11 @@ export function exploreView(nav) {
       .map((r) => {
         const open = r.items.filter((c) => counts[c.code] > 0);
         if (!open.length) return null;
-        const sum = open.reduce((a, c) => a + counts[c.code], 0);
         const none = r.items.length - open.length;
         return h(
           "div.region",
           null,
-          h("h2.region-title", null, h("span", null, r.fa), h("span.region-count", null, `${faNum(sum)} موقعیت`)),
+          h("h2.region-title", null, h("span", null, r.fa), h("span.region-count", null, `${faNum(open.length)} کشور`)),
           h(
             "div.country-grid",
             null,
@@ -152,7 +153,8 @@ export function exploreView(nav) {
         );
       })
       .filter(Boolean);
-    regionsEl.replaceChildren(
+    // replaceChildren() would print a null as the text "null", so drop the empty parts.
+    const parts = [
       top.length > 2
         ? h(
             "div.region.top",
@@ -167,7 +169,8 @@ export function exploreView(nav) {
         : null,
       ...sections,
       h("p.search-none", { hidden: true }, "کشوری با این نام پیدا نشد."),
-    );
+    ];
+    regionsEl.replaceChildren(...parts.filter(Boolean));
     applySearch();
   }
 
