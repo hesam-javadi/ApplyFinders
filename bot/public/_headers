@@ -4,3 +4,7 @@
   Content-Security-Policy: default-src 'self'; script-src 'self' https://telegram.org; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors https://web.telegram.org https://*.telegram.org
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
+
+# Fonts never change under the same name; let Telegram's WebView cache them.
+/app/fonts/*
+  Cache-Control: public, max-age=2592000
