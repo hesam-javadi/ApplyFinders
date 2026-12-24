@@ -8,6 +8,7 @@ declare global {
       TEST_MIGRATIONS: D1Migration[];
       COLLECTOR_FIELD_CODES: string[];
       COLLECTOR_LEVEL_CODES: string[];
+      MINI_APP_FLAGS: string[];
     }
   }
 }

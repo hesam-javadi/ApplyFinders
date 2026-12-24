@@ -157,6 +157,7 @@ Until the Cloudflare secrets exist the workflow skips with a notice.
 A Persian Mini App inside the bot (Explore, Saved, Latest, posting details, profile editor). It costs nothing extra: it runs on this same Worker.
 
 - **Static files**: `public/app/` (plain HTML/CSS/JS, no build step), served by Workers Static Assets at `https://<worker>/app/`. Asset requests are free and don't count as Worker requests. `wrangler.jsonc`'s `assets` block sends `/api/*` to the Worker first; paths without a file (`/`, `/telegram`, `/ingest`, `/admin/setup`) fall through to the Worker as before. Don't put an `index.html` at the root of `public/`, or it would replace `GET /`.
+- **Flags**: `public/app/flags/<ISO code>.svg`, from [country-flag-icons](https://www.npmjs.com/package/country-flag-icons) 1.6.20 (MIT). The app shows these instead of flag emoji, which Windows doesn't have (it shows the letters, such as DE).
 - **Auth**: every API call sends `Authorization: tma <Telegram.WebApp.initData>`. `src/miniapp/auth.ts` checks Telegram's HMAC-SHA256 signature with the bot token (constant-time) and rejects data older than 24 hours. The user is `user.id` from that signed data, which is also their chat id; no endpoint takes a user id from the URL or body. Invalid or missing data: `401 {"error":"unauthorized"}`.
 - **API** (`src/miniapp/api.ts`, JSON, `cache-control: no-store`):
 

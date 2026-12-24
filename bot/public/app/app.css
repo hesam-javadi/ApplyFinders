@@ -443,6 +443,22 @@ p.card-where { margin: 0 0 4px; padding: 0; white-space: normal; }
 }
 .save-btn.labelled.on { background: var(--button); color: var(--button-text); }
 
+/* Country flags (flags/*.svg, 3:2). The outline keeps white flags visible on white cards. */
+.flag {
+  flex: none;
+  width: 18px;
+  aspect-ratio: 3 / 2;
+  margin-inline-end: 5px;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px rgba(120, 128, 140, 0.3);
+  object-fit: cover;
+  vertical-align: -1.5px;
+}
+.toggle-chip .flag { margin: 0; }
+/* The line clips its overflow: 1px keeps the first outline whole, 5px separates later countries. */
+.card-where .flag { margin-inline-start: 5px; }
+.card-where .flag:first-child { margin-inline-start: 1px; }
+
 /* chips */
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 2px; }
 .chips.tight { margin: 4px 0 0; gap: 5px; }
@@ -673,7 +689,7 @@ p.card-where { margin: 0 0 4px; padding: 0; white-space: normal; }
   transition: transform 0.12s;
 }
 .country:active { transform: scale(0.97); }
-.country .flag { font-size: 22px; line-height: 1; }
+.country .flag { width: 27px; margin: 0; }
 .country-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .country .count {
   min-width: 26px;
@@ -708,7 +724,7 @@ p.card-where { margin: 0 0 4px; padding: 0; white-space: normal; }
   padding: 12px;
   scroll-snap-align: start;
 }
-.top-row .flag { font-size: 28px; }
+.top-row .flag { width: 36px; margin: 2px 0 4px; }
 .top-row .country-name { width: 100%; }
 
 .country-head {
@@ -727,8 +743,8 @@ p.card-where { margin: 0 0 4px; padding: 0; white-space: normal; }
   border-radius: 16px;
   background: var(--section);
   box-shadow: var(--shadow);
-  font-size: 32px;
 }
+.country-head-flag .flag { width: 36px; margin: 0; }
 
 /* --- saved: groups ----------------------------------------------------------------------------------- */
 .group-block { margin-bottom: 18px; }

@@ -1,7 +1,7 @@
 // Explore: filters + country picker (with counts), then pages of open postings.
 import { api } from "../api.js";
 import * as tg from "../tg.js";
-import { card, empty, errorBox, faNum, h, icon, off, on, skeleton, spinner, state } from "../ui.js";
+import { card, empty, errorBox, faNum, flagIcon, h, icon, off, on, skeleton, spinner, state } from "../ui.js";
 
 const PAGE_SIZE = 20;
 
@@ -114,7 +114,7 @@ export function exploreView(nav) {
         "aria-label": `${c.fa}، ${faNum(n)} موقعیت`,
         onclick: () => nav.push(resultsView(nav, c, filters, () => (loadedKey = null))),
       },
-      h("span.flag", { "aria-hidden": "true" }, c.flag),
+      flagIcon(c.code),
       h("span.country-name", null, c.fa),
       h("span.count", { "aria-hidden": "true" }, faNum(n)),
     );
@@ -222,7 +222,7 @@ function resultsView(nav, country, filters, invalidateCounts) {
     h(
       "div.country-head",
       null,
-      h("span.country-head-flag", { "aria-hidden": "true" }, country.flag),
+      h("span.country-head-flag", null, flagIcon(country.code)),
       h("div", null, h("h2", null, country.fa), head),
     ),
     h(
