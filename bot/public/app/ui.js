@@ -28,6 +28,20 @@ export function h(tag, attrs, ...children) {
 
 export const faNum = faDigits;
 
+/**
+ * A country's flag as a bundled image (flags/<ISO code>.svg, "EU" included).
+ * Not the emoji: Windows has no flag emoji and shows the letters "DE" instead.
+ * Decorative, since the country's name is always next to it.
+ */
+export function flagIcon(code) {
+  return h("img.flag", {
+    src: `flags/${encodeURIComponent(code)}.svg`,
+    alt: "",
+    loading: "lazy",
+    onerror: (ev) => ev.target.remove(),
+  });
+}
+
 // --- shared state ------------------------------------------------------------
 
 export const state = {
@@ -210,14 +224,16 @@ on("gone", (id) => {
 
 const MAX_COUNTRIES = 3;
 
-/** "🇩🇪 آلمان، 🇳🇱 هلند +۱" */
+/** [flag] آلمان، [flag] هلند +۱, or null with no single countries. */
 export function countriesLine(item) {
+  if (!item.countries.length) return null;
   const shown = item.countries.slice(0, MAX_COUNTRIES);
-  const parts = shown.map((c) => `${c.flag} ${c.fa}`.trim());
-  let text = parts.join("، ");
-  if (item.countries.length > MAX_COUNTRIES) text += ` +${faNum(item.countries.length - MAX_COUNTRIES)}`;
-  return text;
+  const parts = shown.flatMap((c, i) => [i ? "، " : null, flagIcon(c.code), c.fa]);
+  if (item.countries.length > MAX_COUNTRIES) parts.push(` +${faNum(item.countries.length - MAX_COUNTRIES)}`);
+  return parts;
 }
+
+const severalEuropean = () => [flagIcon("EU"), "چند کشور اروپایی"];
 
 export function metaChips(item) {
   const fundedClass = item.funded === true ? ".good" : item.funded === false ? ".muted" : ".unknown";
@@ -227,7 +243,7 @@ export function metaChips(item) {
     item.levels.map((l) => h("span.chip", null, levelName(l))),
     h(`span.chip${fundedClass}`, null, item.funded === true ? "💶 " : "", fundedText(item.funded)),
     // With no single countries the "several European countries" note is already the card's place line.
-    item.severalEuropean && item.countries.length ? h("span.chip.eu", null, "🇪🇺 چند کشور اروپایی") : null,
+    item.severalEuropean && item.countries.length ? h("span.chip.eu", null, severalEuropean()) : null,
   );
 }
 
@@ -240,7 +256,7 @@ export function card(item, onOpen) {
       "button.card-main",
       { type: "button", onclick: () => onOpen(item) },
       // Always present: it keeps the title clear of the save button in the corner.
-      h("span.card-where", null, where || (item.severalEuropean ? "🇪🇺 چند کشور اروپایی" : "")),
+      h("span.card-where", null, where ?? (item.severalEuropean ? severalEuropean() : null)),
       h("span.card-title", { dir: "auto" }, item.title),
       item.institution ? h("span.card-inst", { dir: "auto" }, item.institution) : null,
       metaChips(item),

@@ -3,7 +3,7 @@
 import { api } from "../api.js";
 import { parseKeywordInput, toggleArea, toggleField, toggleRegions } from "../rules.js";
 import * as tg from "../tg.js";
-import { emit, faNum, h, icon, levelName, state, toast } from "../ui.js";
+import { emit, faNum, flagIcon, h, icon, levelName, state, toast } from "../ui.js";
 
 const FREQUENCIES = [
   ["instant", "فوری", "هر بار که موقعیت تازه پیدا شد"],
@@ -42,7 +42,7 @@ function countryNames(codes) {
   const out = [];
   for (const r of state.taxonomy.regions) {
     if (r.items.every((c) => codes.includes(c.code))) out.push(`همهٔ ${r.fa}`);
-    else for (const c of r.items) if (codes.includes(c.code)) out.push(`${c.flag} ${c.fa}`);
+    else for (const c of r.items) if (codes.includes(c.code)) out.push([flagIcon(c.code), c.fa]);
   }
   return out;
 }
@@ -251,7 +251,7 @@ function editorView(nav, { onboarding, onSaved }) {
         chip(wholeText, isWhole, toggleWhole, ".whole"),
         g.items.map((i) =>
           chip(
-            `${i.flag ? `${i.flag} ` : ""}${i.fa}`,
+            [i.flag ? flagIcon(i.code) : null, i.fa],
             () => isItemOn(i.code),
             () => toggleItem(i.code),
           ),
@@ -406,7 +406,7 @@ function editorView(nav, { onboarding, onSaved }) {
             () => (draft.countries = []),
           ),
           chip(
-            "🇪🇺 همهٔ اروپا",
+            [flagIcon("EU"), "همهٔ اروپا"],
             () => europeCodes.every((c) => draft.countries.includes(c)),
             () => (draft.countries = toggleRegions(t.regions, draft.countries, t.europeRegions)),
           ),

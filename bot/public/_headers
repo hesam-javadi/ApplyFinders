@@ -8,3 +8,7 @@
 # Fonts never change under the same name; let Telegram's WebView cache them.
 /app/fonts/*
   Cache-Control: public, max-age=2592000
+
+# Same for the country flags.
+/app/flags/*
+  Cache-Control: public, max-age=2592000

@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import { cloudflareTest, readD1Migrations } from "@cloudflare/vitest-plugin";
@@ -19,6 +19,9 @@ function collectorCodes() {
   return { fields, levels };
 }
 
+/** Flag images bundled with the Mini App, so a test can check every country has one. */
+const flagFiles = () => readdirSync(fileURLToPath(new URL("./public/app/flags", import.meta.url)));
+
 export default defineConfig(async () => {
   const migrations = await readD1Migrations(fileURLToPath(new URL("./migrations", import.meta.url)));
   const codes = collectorCodes();
@@ -31,6 +34,7 @@ export default defineConfig(async () => {
             TEST_MIGRATIONS: migrations,
             COLLECTOR_FIELD_CODES: codes.fields,
             COLLECTOR_LEVEL_CODES: codes.levels,
+            MINI_APP_FLAGS: flagFiles(),
             TELEGRAM_BOT_TOKEN: "123:test-token",
             TELEGRAM_WEBHOOK_SECRET: "test-secret-0123456789",
             ADMIN_CHAT_IDS: "900",

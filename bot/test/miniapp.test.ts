@@ -3,6 +3,7 @@ import type { Api } from "grammy";
 import { Api as GrammyApi } from "grammy";
 import { beforeEach, describe, expect, it } from "vitest";
 
+import { REGIONS } from "../src/data/countries";
 import { Store } from "../src/db";
 import { type ExploreState, countOpen, openPage } from "../src/explore";
 import { fa } from "../src/i18n/fa";
@@ -212,6 +213,11 @@ describe("GET /api/bootstrap", () => {
 });
 
 describe("explore", () => {
+  it("has a bundled flag image for every country, and for the EU", () => {
+    const codes = [...REGIONS.flatMap((r) => r.items.map((c) => c.code)), "EU"];
+    expect(codes.filter((c) => !env.MINI_APP_FLAGS.includes(`${c}.svg`))).toEqual([]);
+  });
+
   it("lists open postings with the Item shape and saved flags", async () => {
     const id = await store(post({ title: "Funded PhD", countries: ["DE", "AT", "EU"], level: ["phd", "ra"], deadline: "2027-01-20" }));
     await store(post({ deadline: "2027-01-01" })); // closed
